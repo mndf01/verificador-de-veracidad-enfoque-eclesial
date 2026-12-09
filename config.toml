@@ -51,3 +51,27 @@ metrica_literal = "contencion"
 n_gramas = 2
 # Evidencias por defecto que recupera el RAG para calcular el IVR.
 n_resultados = 5
+
+[jev]
+# Arbitro de calibracion con Jev (System One model de TypeSafe).
+# No genera texto: devuelve probabilidades calibradas + confianza. Sirve para
+# detectar si una noticia pertenece al corpus y para decidir si el veredicto
+# del Random Forest es confiable. Si esta deshabilitado o no hay API key, el
+# pipeline funciona igual (Jev se neutraliza).
+habilitado = true
+# Nombre/alias del modelo (GET /v1/models devuelve los disponibles).
+modelo = "jev-latest"
+# Endpoint de la API System One de TypeSafe.
+endpoint = "https://api.typesafe.ai/v1/systemone"
+# Timeout por llamada (segundos).
+timeout = 15
+# Umbrales para leer el Noul "pertenece al corpus" (probabilidad de 'si').
+#   >= umbral_si    -> pertenece al corpus
+#   <= umbral_no    -> no pertenece
+#   (entre ambos)   -> duda: el sistema responde que no esta seguro.
+umbral_si = 0.7
+umbral_no = 0.3
+# Umbral de confianza del Choice (veredicto). Por debajo, no se actua.
+confianza_minima = 0.5
+# Cuantas evidencias se revisan con Jev para filtrarlas (opcion C).
+max_evidencias_a_filtrar = 5

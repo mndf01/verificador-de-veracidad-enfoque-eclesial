@@ -249,6 +249,77 @@ class TestEvaluarNoticia(unittest.TestCase):
         self.assertIn("expansion_dinamica", res.informe_ivr)
 
 
+class TestPremisaLargaConVentanas(unittest.TestCase):
+    """Una premisa larga se trocea en ventanas y se agrega como en el entrenamiento."""
+
+    def test_premisa_larga_se_ventanea_y_agrega(self):
+        """Con >175 palabras, el orquestador llama al IVR por ventana y agrega ivr_max."""
+        llamadas: list[str] = []
+
+        # Texto de ~400 palabras: debe generar >= 2 ventanas de 175 (solape 50).
+        premisa_larga = "palabra " * 400
+
+        def ivr_por_ventana(premisa, n_resultados=5, consultar_fn=None):
+            llamadas.append(premisa)
+            # IVR proporcional al nº de palabras para distinguir ventanas en el agregado.
+            n_pal = len(premisa.split())
+            ivr = round(0.3 + 0.05 * (n_pal % 10), 3)
+            ev = {**_EVIDENCIA, "senales": {"sb": 0.5, "literal": 0.3, "ontologico": 0.6,
+                                                "autoridad": 1.0, "terminos_compartidos": 0.5},
+                  "ivr": ivr}
+            return {
+                "ok": True, "premisa": premisa, "n_evidencias": 1,
+                "pesos": {"sb": 0.4, "literal": 0.25, "ontologico": 0.2, "autoridad": 0.15},
+                "conceptos_premisa": {"bautismo": "sacramentos"},
+                "ivr": ivr, "ivr_max": ivr, "ivr_medio": ivr, "ivr_min": ivr,
+                "mejor": ev, "senales_max": {"sb": 0.5, "literal": 0.3,
+                                               "ontologico": 0.6, "autoridad": 1.0,
+                                               "terminos_compartidos": 0.5},
+                "evidencias": [ev],
+            }
+
+        res = orquestador.evaluar_noticia(
+            url="https://ejemplo.com/noticia",
+            premisa=premisa_larga,
+            extraer_contenido=lambda url: "texto de la noticia",
+            calcular_ivr=ivr_por_ventana,
+            vector_caracteristicas=_vector_real,
+            cargar_modelo=lambda _ruta: _modelo_fake(),
+            predecir=_pred_fake,
+        )
+
+        self.assertTrue(res.ok)
+        # Se invocó al IVR una vez por ventana (más de 1 llamada = se ventaneó).
+        self.assertGreaterEqual(len(llamadas), 2)
+        # Todas las llamadas son ventanas de <=175 palabras (no el texto completo).
+        self.assertTrue(all(len(v.split()) <= 175 for v in llamadas))
+        # El informe agregado tiene los ivr_* como estadísticas de las ventanas.
+        informe = res.informe_ivr
+        self.assertTrue(informe["ok"])
+        self.assertEqual(informe["ivr_max"], max(v["ivr_max"] for v in [
+            {"ivr_max": 0.3 + 0.05 * (len(x.split()) % 10)} for x in llamadas]))
+
+    def test_premisa_corta_no_se_ventanea(self):
+        """Con <=175 palabras se hace UNA sola llamada al IVR (sin ventanear)."""
+        llamadas = []
+
+        def ivr_simple(premisa, n_resultados=5, consultar_fn=None):
+            llamadas.append(premisa)
+            return _informe_fake(premisa)
+
+        res = orquestador.evaluar_noticia(
+            url="https://ejemplo.com/noticia",
+            premisa="El bautismo es necesario para la salvacion",
+            extraer_contenido=lambda url: "texto",
+            calcular_ivr=ivr_simple,
+            vector_caracteristicas=_vector_real,
+            cargar_modelo=lambda _ruta: _modelo_fake(),
+            predecir=_pred_fake,
+        )
+        self.assertTrue(res.ok)
+        self.assertEqual(len(llamadas), 1)
+
+
 class TestVectorDelModelo(unittest.TestCase):
     """El vector que recibe el RF excluye las columnas `ivr_*` (decisión D19)."""
 

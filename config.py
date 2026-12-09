@@ -75,6 +75,25 @@ class IvrConfig(BaseModel):
     n_resultados: int = 5
 
 
+class JevConfig(BaseModel):
+    """Configuracion del arbitro Jev (System One model de TypeSafe).
+
+    Jev no genera texto: devuelve probabilidades calibradas y confianza. Se usa
+    para detectar si una noticia pertenece al corpus y para decidir si el
+    veredicto del Random Forest es confiable. Si esta deshabilitado o no hay
+    API key, el pipeline funciona igual (Jev se neutraliza devolviendo un
+    resultado vacio/neutro).
+    """
+    habilitado: bool = True
+    modelo: str = "jev-latest"
+    endpoint: str = "https://api.typesafe.ai/v1/systemone"
+    timeout: float = 15.0
+    umbral_si: float = 0.7
+    umbral_no: float = 0.3
+    confianza_minima: float = 0.5
+    max_evidencias_a_filtrar: int = 5
+
+
 # TODO -> para agregar otros config files tipo .env falta adaptar esta clase para que lea.
 class Settings(BaseSettings):
     models: ModelsConfig
@@ -89,6 +108,9 @@ class Settings(BaseSettings):
 
     # capa logica: IVR (Indice de Veracidad Relativa)
     ivr: IvrConfig = IvrConfig()
+
+    # arbitro de calibracion: Jev (System One model de TypeSafe)
+    jev: JevConfig = JevConfig()
 
     model_config = SettingsConfigDict(
         toml_file=CONFIG_PATH

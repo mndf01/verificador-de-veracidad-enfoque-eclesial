@@ -176,6 +176,21 @@ def _mostrar_informe(resultado) -> None:
         print(f"Confianza del modelo: {resultado.probabilidad:.2%}")
     print(f"{'─' * 62}")
 
+    # Arbitro JEV (opcional): si está disponible, muestra su lectura.
+    jev = getattr(resultado, "jev", None)
+    if isinstance(jev, dict) and jev.get("disponible") is True:
+        pertenece = jev.get("pertenece_alcuerpo")
+        etiqueta = {"pertenece": "sí", "no_pertenece": "no", "duda": "dudoso"}.get(pertenece, "—")
+        noul = jev.get("noul_pertenece")
+        print(f"\nJEV (árbitro): pertenece al corpus = {etiqueta}"
+              + (f" (Noul {noul:.2f})" if noul is not None else ""))
+        if jev.get("veredicto_jev"):
+            print(f"  Veredicto JEV: {jev['veredicto_jev']}"
+                  + (f" · confianza {jev['confianza']:.0%}" if jev.get("confianza") is not None else ""))
+    else:
+        print(f"\nJEV (árbitro): no disponible (veredicto solo del Random Forest).")
+
+
     if informe:
         print(f"\nEvidencias recuperadas : {informe.get('n_evidencias', 0)}")
         print(f"IVR máximo / medio / min: "

@@ -171,6 +171,12 @@ def mostrar_resultado(consola: Console, resultado, titulo_url: str | None = None
         padding=(1, 2),
     ))
 
+    # --- Panel del arbitro JEV ---
+    # Muestra si Jev determinó si la noticia pertenece al corpus canónico y con
+    # qué confianza ajustó/confirmó el veredicto. Si Jev no está disponible, se
+    # indica con un aviso discreto (no es un error).
+    _mostrar_jev(consola, resultado)
+
     # --- Datos de la noticia ---
     if titulo_url:
         consola.print(f"[dim]URL:[/dim] {titulo_url}")
@@ -252,6 +258,43 @@ def mostrar_resultado(consola: Console, resultado, titulo_url: str | None = None
 
 def _sentencia(clase: str) -> str:
     return SENTENCIAS.get(clase, "Veredicto no reconocido.")
+
+
+def _mostrar_jev(consola: Console, resultado) -> None:
+    """Dibuja el detalle del arbitro Jev (pertenencia + confianza) si está disponible."""
+    jev = getattr(resultado, "jev", None)
+    if not isinstance(jev, dict) or jev.get("disponible") is not True:
+        # Jev ausente (sin key o deshabilitado): aviso discreto, no error.
+        consola.print("[dim]Árbitro JEV no disponible (veredicto solo del Random Forest).[/dim]\n")
+        return
+
+    pertenece = jev.get("pertenece_alcuerpo")
+    etiqueta = {"pertenece": "sí pertenece al corpus",
+                "no_pertenece": "NO pertenece al corpus",
+                "duda": "dudoso"}.get(pertenece, "—")
+    noul = jev.get("noul_pertenece")
+    veredicto_jev = jev.get("veredicto_jev")
+    conf_jev = jev.get("confianza")
+
+    lineas = [
+        Text("Pertenencia al corpus: ", style="dim"),
+        Text(etiqueta, style="bold"),
+    ]
+    if noul is not None:
+        lineas.append(Text(f"  (Noul {noul:.2f})", style="dim"))
+    if veredicto_jev:
+        lineas.append(Text(f"\nVeredicto JEV: {veredicto_jev}", style="dim"))
+    if conf_jev is not None:
+        lineas.append(Text(f"  ·  confianza JEV {conf_jev:.0%}", style="dim"))
+
+    consola.print(Panel(
+        Group(*lineas),
+        title="[bold]JEV (árbitro)[/bold]",
+        border_style="magenta",
+        padding=(0, 1),
+    ))
+    consola.print()
+
 
 
 # ----------------------------------------------------------------------------------------

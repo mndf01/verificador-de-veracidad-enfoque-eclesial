@@ -1,0 +1,30 @@
+==============================================================================
+RESPALDO DOCUMENTAL — Caso 3 — Noticia secular de tecnología fuera de dominio (no_definido)
+==============================================================================
+Medio / Fuente   : Xataka (tecnología de consumo)
+Dominio          : xataka.com
+URL original     : https://www.xataka.com/seleccion/su-procesador-su-pantalla-mejor-este-movil-su-precio-como-su-altavoz-bose-para-escuchar-musica
+Titular extraído : Ni su procesador, ni su pantalla. Lo mejor de este móvil es tanto su precio como su altavoz Bose para escuchar música
+Fecha de captura : 2026-12-09 08:25:10
+Palabras         : 338
+Ventanas (175/50): 3
+SHA-256 (UTF-8)  : ff301c337a664a4697bc8a75cab26f37ade69bf3edb0630732b3e2e0c46609be
+Veredicto        : no_definido (97.00%)
+IVR máx/med/mín  : 0.323 / 0.243 / 0.219
+Cita principal   : CIC, canon 894
+------------------------------------------------------------------------------
+TEXTO ÍNTEGRO EXTRAÍDO:
+------------------------------------------------------------------------------
+
+Tras un Black Friday en el que vimos varias ofertas en móviles, ahora que se acerca la Navidad también podemos encontrar algunos descuentos en modelos como el Poco F9 Pro, un smartphone fabricado por Xiaomi que ahora ha bajado hasta los 569,90 euros (antes 899,90 euros).
+Un móvil con buena batería, pantalla y procesador
+El Poco F9 Pro es un móvil que destaca por varios motivos. En primer lugar, una de las grandes diferencias con respecto a otros smartphones es que incorpora un altavoz firmado por Bose, por lo que se trata de un modelo perfecto si solemos escuchar música a través del móvil.
+También incorpora el procesador Snapdragon 8 Elite Gen 5, uno de los mejores procesadores con los que no tendremos impedimentos a la hora de jugar en buena calidad. A ello hay que sumarle que, en este caso, viene con una configuración de 12 GB de RAM y 256 GB de almacenamiento interno.
+Por otro lado, el Poco F9 Pro incorpora una batería de 6.330 mAh y soporta una carga rápida de 100W, ofreciendo de esta forma una autonomía de varios días. También cuenta con una cámara principal de 200 MP y con una pantalla AMOLED de 6,59 pulgadas que ofrece una tasa de refresco de hasta 185 Hz.
+También te puede interesar
+HUAWEI WATCH FIT 5 Smartwatch, GPS, 1,82″ Pantalla AMOLED, 2500 Nits, Negro | Diseño Ultraligero, Pago NFC, 5ATM, Hasta 10 Días Autonomía, Modos de Entrenamiento, Seguimiento de Salud, para Android e iOS
+Soundcore P31i de Anker Auriculares Bluetooth con Cancelación de Ruido | Auriculare con Traductor, Sonido de Alta Resolución LDAC, 50h de Uso, Carga Rápida, Audio Espacial, IP55
+Algunos de los enlaces de este artículo son afiliados y pueden reportar un beneficio a Xataka. En caso de no disponibilidad, las ofertas pueden variar.
+Imágenes | Xiaomi
+En Xataka | Mejores móviles 2026. Cuál comprar en función del uso y seis modelos recomendados
+En Xataka | Mejores power bank en calidad precio. Cuál comprar en función del uso y siete modelos recomendados

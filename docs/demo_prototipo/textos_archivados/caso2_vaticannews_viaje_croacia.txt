@@ -1,0 +1,29 @@
+==============================================================================
+RESPALDO DOCUMENTAL — Caso 2 — Crónica eclesial sin respaldo normativo directo (distante)
+==============================================================================
+Medio / Fuente   : Vatican News (edición en español)
+Dominio          : vaticannews.va
+URL original     : https://www.vaticannews.va/es/iglesia/news/2026-12/papa-leon-viaje-croacia-eslovenia-alegria-iglesia.html
+Titular extraído : De Zagreb a Liubliana, gran expectación y alegría por la visita del Papa - Vatican News
+Fecha de captura : 2026-12-09 08:25:10
+Palabras         : 464
+Ventanas (175/50): 4
+SHA-256 (UTF-8)  : 48873998e6f0e36d9e7cf06484ac20a362e75bf60398bf89d41c57000055df6a
+Veredicto        : distante (74.00%)
+IVR máx/med/mín  : 0.508 / 0.442 / 0.325
+Cita principal   : CIC, canon 399
+------------------------------------------------------------------------------
+TEXTO ÍNTEGRO EXTRAÍDO:
+------------------------------------------------------------------------------
+
+De Zagreb a Liubliana, gran expectación y alegría por la visita del Papa
+Vatican News
+Gratitud y alegría son los sentimientos expresados por los obispos de Croacia y Eslovenia tras el anuncio de la visita apostólica del Papa León XIV a sus países del 15 al 17 de mayo. En un comunicado, los obispos croatas describieron la visita del Papa como "un precioso regalo y una señal de cercanía pastoral a la Iglesia en Croacia y a nuestro pueblo", que se produce pocos días antes del segundo aniversario de su pontificado.
+Los obispos recordaron el saludo del Papa en la Plaza de San Pedro el 7 de octubre de 2025, durante la peregrinación nacional que conmemoraba el 1100 aniversario de los Concilios de la Iglesia Dividida y la fundación del Reino de Croacia.
+"Nos complace especialmente", escribieron, "el deseo del Santo Padre de encontrarse con los jóvenes de nuestra patria durante su visita. Con su fervor cada vez mayor al vivir y dar testimonio de la fe, traen nueva esperanza y frescura a nuestra Iglesia".
+Los obispos afirman estar convencidos de que el encuentro con el Papa fortalecerá su fe, transmitida con amor por sus padres, abuelos y abuelas. Luego, extienden una invitación a los fieles de todas las diócesis, a sus "hermanos y hermanas de Bosnia y Herzegovina y de la diáspora croata", para que asistan en gran número a las celebraciones y encuentros.
+"Oramos - concluye el comunicado -para que su visita sea un signo de cercanía a los enfermos, los ancianos, los pobres y los solitarios". Un encuentro para presenciar "la paz de Cristo resucitado".
+Una visita que revitaliza a los fieles eslovenos
+Los obispos de Eslovenia también hablan de un «gran regalo» para la Iglesia y para todo el país. Así describen los prelados la visita del Papa, treinta y cinco años después de que la Santa Sede reconociera la independencia eslovena.
+En el documento, firmado, entre otros, por el obispo de Novo Mesto y presidente de la Conferencia Episcopal local, monseñor Andrej Saje, los prelados expresan su esperanza de que el encuentro de los fieles con León XIV revitalice las comunidades parroquiales, infundiéndoles «el valor de vivir según el Evangelio», y ofrezca a los jóvenes la oportunidad de compartir sus preguntas y esperanzas con el Papa.
+Los obispos también recuerdan el compromiso de la Iglesia local con la protección de la dignidad humana y la promoción del diálogo entre las Iglesias cristianas y otras comunidades religiosas, especialmente a la luz de la guerra en Ucrania. Un compromiso que, en Eslovenia, está profundamente ligado al camino de la reconciliación y a la necesidad de promover «la verdad sobre nuestro pasado», preservando «con respeto la memoria de todas las víctimas de la violencia» y escuchando a quienes aún sufren sus consecuencias.

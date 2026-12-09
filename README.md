@@ -135,6 +135,11 @@ verificador-de-veracidad-enfoque-eclesial/
 │   ├── test_web_extractor.py          # pruebas de extracción web con HTML en memoria
 │   └── ejemplos/                      # PDF de ejemplo (1 y 2 columnas) para probarlo a mano
 │
+├── docs/demo_prototipo/     # Casos funcionales reales, capturas 300 DPI y respaldo anti-link-rot
+│   ├── README.md                      # Explicación técnica y guía de reproducción en vivo y offline
+│   ├── figuras/                       # Figuras 14–18 (verificador chat, evaluar y expansión /pdf)
+│   └── textos_archivados/             # Textos íntegros extraídos (.txt) + manifesto_casos_demo.json (SHA-256)
+│
 └── data/               # ⚠️ IGNORADA por git — se regenera con el ETL (`verificador setup`)
    ├── corp_extractor/
    │   ├── raw/         #    BRONCE: corpus_*_v1.json (crudos)
@@ -774,6 +779,21 @@ python -m src.modelo.analisis_sesgo --dataset data/etiquetado.csv
 - `5_neutralidad_editorial_medios.svg`: Ausencia de sesgo ideológico entre medios afines (`21,4 %`) y críticos (`17,8 %`).
 - `panel_defensa_jurado.html`: Panel interactivo autocontenido listo para abrir en cualquier navegador durante la defensa oral.
 
+### 10. Demostración Funcional del Prototipo y Respaldo de Casos Extraídos (`docs/demo_prototipo/`)
+
+Para evidenciar el comportamiento real de extremo a extremo de la interfaz (`verificador chat` y `verificador evaluar`) —y garantizar su replicabilidad aunque en el futuro desaparezcan o cambien las URLs originales (*link rot*)—, la carpeta [`docs/demo_prototipo/`](docs/demo_prototipo/README.md) conserva **cuatro casos funcionales reales fuera de muestra** (diciembre de 2026, ajenos a las 1.555 noticias de entrenamiento), sus capturas en alta resolución y el **texto íntegro extraído** de cada artículo con fecha de captura y suma de verificación criptográfica **SHA-256**:
+
+| Caso | Fuente / Modalidad | Veredicto (Confianza) | `IVR` máx. | Cita determinante | Respaldo textual archivado |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **Caso 1** | *Vatican News* (episcopado y *Christus Dominus*, 609 pal.) · `chat` + `evaluar` | **`próximo` (96 %)** | `0,663` | `CIC, canon 342` + *Christus Dominus* 5 y 36 | [`caso1_vaticannews_episcopado.txt`](docs/demo_prototipo/textos_archivados/caso1_vaticannews_episcopado.txt) |
+| **Caso 2** | *Vatican News* (expectación por viaje papal, 464 pal.) · `chat` | **`distante` (74 %)** | `0,508` | `CIC, canon 399` *(mismo dominio que Caso 1: sin sesgo de medio)* | [`caso2_vaticannews_viaje_croacia.txt`](docs/demo_prototipo/textos_archivados/caso2_vaticannews_viaje_croacia.txt) |
+| **Caso 3** | *Xataka* (reseña tecnológica secular, 338 pal.) · `chat` | **`no_definido` (97 %)** | `0,323` | 0 conceptos del tesauro *(valida poda anti-polisemia)* | [`caso3_xataka_movil_bose.txt`](docs/demo_prototipo/textos_archivados/caso3_xataka_movil_bose.txt) |
+| **Caso 4** | Nota diocesana + `/pdf` (`decreto_diocesano_ejemplo.pdf`, 9 frag.) | **`próximo` (85 %)** | `0,585` | `CIC, canon 1706` (`corpus`) + Art. 1, 2 y 5 (`PDF`, $J=0,33$) | [`caso4_nota_diocesana_matrimonio.txt`](docs/demo_prototipo/textos_archivados/caso4_nota_diocesana_matrimonio.txt) |
+
+> **Alineación entrenamiento/inferencia (*train/serve*):** `src/orquestador.py` aplica en inferencia las mismas ventanas deslizantes de 175 palabras (solape 50) y `agregar_features()` empleadas en `dataset-generar`, evitando el desajuste de distribución al evaluar artículos completos en vivo.
+>
+> Consulta [`docs/demo_prototipo/README.md`](docs/demo_prototipo/README.md) para ver las 5 capturas (Figuras 14–18), el manifiesto completo [`manifesto_casos_demo.json`](docs/demo_prototipo/textos_archivados/manifesto_casos_demo.json) y las instrucciones de reproducción tanto en vivo como *offline* desde los textos archivados.
+
 ---
 
 ## Suite de pruebas automatizadas (`pytest`)
@@ -819,6 +839,7 @@ pytest tests/test_clasificador_metadatos.py -v
 | Orquestador CLI (`evaluar`, `setup`, `dataset-generar`, `entrenar`) | ✅ |
 | Random Forest + veredicto (`src/modelo/rf.py`, 1.555 noticias, 76,35 % exactitud agrupada) | ✅ |
 | Comparativa Baseline RAG + Test de McNemar + Gráficos de Defensa (`src/modelo/baseline.py`) | ✅ |
+| Demostración funcional del prototipo + casos extraídos anti-*link rot* (`docs/demo_prototipo/`) | ✅ |
 
 ---
 

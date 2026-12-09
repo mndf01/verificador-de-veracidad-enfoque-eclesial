@@ -1,0 +1,19 @@
+==============================================================================
+RESPALDO DOCUMENTAL — Caso 4 — Expansión dinámica de normativa particular en PDF (/pdf)
+==============================================================================
+Medio / Fuente   : Comunicado diocesano + PDF efímero (decreto_diocesano_ejemplo.pdf)
+Dominio          : local / sesión efímera
+URL original     : PDF: tests/ejemplos/decreto_diocesano_ejemplo.pdf (Decreto Diocesano N.º 12/2024)
+Titular extraído : Disposiciones diocesanas sobre cursos prematrimoniales (Decreto 12/2024)
+Fecha de captura : 2026-12-09 08:25:10
+Palabras         : 96
+Ventanas (175/50): 1
+SHA-256 (UTF-8)  : 891b7ba2800b22aa1b9da01e2bdf3f26bf834dc59998e68a587a9e0410b6b9ae
+Veredicto        : proximo (85.00%)
+IVR máx/med/mín  : 0.585 / 0.474 / 0.351
+Cita principal   : CIC, canon 1706
+------------------------------------------------------------------------------
+TEXTO ÍNTEGRO EXTRAÍDO:
+------------------------------------------------------------------------------
+
+La diócesis publicó las disposiciones actualizadas para los cursos prematrimoniales destinados a los novios que desean contraer matrimonio canónico en las parroquias del territorio diocesano. Según el comunicado oficial, el párroco del lugar acompañará a los contrayentes durante todo el proceso de preparación y verificará la documentación requerida antes del inicio del curso. La normativa diocesana establece una duración mínima de ocho sesiones semanales de dos horas cada una, en las cuales se abordarán la doctrina sobre el sacramento del matrimonio, la espiritualidad conyugal y la educación de los hijos conforme al Código de Derecho Canónico.

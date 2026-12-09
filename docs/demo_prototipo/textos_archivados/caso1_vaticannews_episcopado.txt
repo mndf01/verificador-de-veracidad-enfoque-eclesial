@@ -1,0 +1,31 @@
+==============================================================================
+RESPALDO DOCUMENTAL — Caso 1 — Noticia doctrinal con respaldo canónico (próximo)
+==============================================================================
+Medio / Fuente   : Vatican News (edición en español)
+Dominio          : vaticannews.va
+URL original     : https://www.vaticannews.va/es/papa/news/2026-12/papa-leon-el-episcopado-debe-estar-abierto-con-solicitud.html
+Titular extraído : Papa León: El episcopado debe estar abierto con solicitud a la Iglesia Universal - Vatican News
+Fecha de captura : 2026-12-09 08:25:10
+Palabras         : 609
+Ventanas (175/50): 5
+SHA-256 (UTF-8)  : 4c13c25fff3695d675bf492afc70609b68dd10ed4ae4022e5ddef3d52061fefc
+Veredicto        : proximo (96.00%)
+IVR máx/med/mín  : 0.663 / 0.609 / 0.545
+Cita principal   : CIC, canon 342
+------------------------------------------------------------------------------
+TEXTO ÍNTEGRO EXTRAÍDO:
+------------------------------------------------------------------------------
+
+Papa León: El episcopado debe estar abierto con solicitud a la Iglesia Universal
+Ariana Pernía Paolini — Ciudad del Vaticano
+El ministerio de los obispos es, para la Iglesia, un baluarte que orienta y sirve al pueblo de Dios, «en comunión jerárquica con el Obispo de Roma», abierto fundamentalmente a todas las personas, ya sean feligreses o se hallen alejados de la fe. En reconocimiento a la identidad episcopal, el Santo Padre orientó su reflexión en la audiencia general de este 9 de diciembre, ante más de nueve mil fieles, hacia las dimensiones pastorales de los obispos en el marco del Decreto Christus Dominus del Concilio Vaticano II.
+Los prelados, manifestó el Papa León XIV, se caracterizan por «una forma específica y perenne de ministerio: el cuidado pastoral». Por ello, aseguró que la autoridad apostólica de los obispos posee, al mismo tiempo, «un fundamento sacramental; de hecho, “en la consagración episcopal se confiere la plenitud del sacramento del orden”»; esto adquiere mayor importancia al tener en cuenta que el episcopado ejerce «el triple oficio de enseñar, santificar y gobernar el Pueblo de Dios (cfr. LG, 25-27; CD, 4), en comunión jerárquica con el Obispo de Roma».
+Dimensiones del ministerio episcopal
+A partir de esta premisa, el Santo Padre analizó las dos dimensiones del colegio de los obispos: universal y particular, que se conjugan en la labor pastoral de los prelados de manera recíproca. Por ello, recordó el Romano Pontífice que: «el Concilio Vaticano II estructura las enseñanzas sobre el colegio de los obispos según una concepción del gobierno eclesial caracterizada por la corresponsabilidad del episcopado».
+En este sentido, destacó la institución del Sínodo de los Obispos, «como asamblea de pastores convocada para ayudar al Papa en el discernimiento sobre temas que atañen al bien de todos los fieles», según el deseo de San Pablo VI; por tanto, esta institución cuenta desde sus comienzos con la participación de otros miembros de la Iglesia, «un aspecto que se ha reforzado en los últimos años».
+Ahora bien, al orientar su catequesis hacia la dimensión particular de la dignidad episcopal, expresada en la diócesis, el Papa León retomó la definición del Decreto conciliar, donde se describe «como “una porción del Pueblo de Dios” confiada al cuidado del obispo, con la colaboración de su presbiterio: en ella “está y obra la Iglesia de Cristo, que es Una, Santa, Católica y Apostólica” (CD, 11)».
+La cooperación eclesial
+Del mismo modo, el Santo Padre dedicó especial atención a la cooperación eclesial, dado que «el Decreto Christus Dominus presenta al obispo como el eje de una red de relaciones con presbíteros, religiosos y laicos: su autoridad pastoral sirve y promueve la comunión, para el crecimiento de todo el Pueblo de Dios».
+Ante tal aseveración, continuó el Sumo Pontífice, es menester que los prelados se dediquen también al cuidado y a la formación de los sacerdotes diocesanos y cultiven con ellos un diálogo permanente; de esta forma, «la actividad del obispo asume así una configuración más participativa, porque su autoridad pastoral se ejercita a través de la colaboración del rebaño que se le ha confiado, según los carismas y competencias de cada uno».
+Asimismo, destacó la exhortación del Vaticano II, que propone la constitución de una comisión pastoral integrada por laicos, religiosos y sacerdotes que permita estudiar en comunión la acción eclesial y las diversas vertientes que parten de ella.
+Finalmente, el Vicario de Cristo subrayó que «el tercer capítulo del Decreto afronta luego la cooperación entre las diversas diócesis, y valoriza los sínodos, los concilios provinciales y las conferencias episcopales», los cuales fomentan la colaboración y la unidad en la consecución de la misión de la Iglesia.

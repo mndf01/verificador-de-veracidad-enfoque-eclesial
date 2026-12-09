@@ -104,6 +104,87 @@ def _invocar_ivr(calcular_ivr_fn: Callable, premisa: str, n_resultados: int, con
     return calcular_ivr_fn(premisa)
 
 
+def _evaluar_con_ventanas(
+    premisa: str,
+    calcular_ivr_fn: Callable,
+    n_resultados: int,
+    consultar_fn=None,
+) -> tuple[dict | None, dict[str, float]]:
+    """Evalúa la premisa con las mismas ventanas deslizantes (175/50) y agregación
+    (`agregar_features`) empleadas al construir el dataset de entrenamiento.
+
+    Esto elimina la desalineación entrenamiento/inferencia (*train/serve skew*):
+    el Random Forest recibe un vector en ℝ¹² con la misma distribución que durante
+    el entrenamiento, mientras que la interfaz muestra las evidencias trazables de
+    la ventana más informativa y la unión de conceptos canónicos del artículo.
+    """
+    from src.dataset.agregacion import agregar_features
+    from src.dataset.generador import (
+        SOLAPE_PALABRAS,
+        VENTANA_PALABRAS,
+        NoticiaProcesada,
+        ventanas,
+    )
+
+    vs = ventanas(premisa, VENTANA_PALABRAS, SOLAPE_PALABRAS)
+    if not vs:
+        return None, {}
+
+    mejor_informe: dict | None = None
+    mejor_ivr = -1.0
+    ultimo_fallido: dict | None = None
+    senales_max: dict[str, float] = {}
+    conceptos: dict[str, str] = {}
+    ventanas_detalle: list[dict] = []
+
+    for i, ventana in enumerate(vs):
+        inf = _invocar_ivr(calcular_ivr_fn, ventana, n_resultados, consultar_fn)
+        if not inf or not inf.get("ok"):
+            ultimo_fallido = inf
+            ventanas_detalle.append({"i": i, "ivr": 0.0, "ok": False})
+            continue
+
+        val = float(inf.get("ivr_max", 0.0))
+        if val > mejor_ivr:
+            mejor_ivr = val
+            mejor_informe = inf
+
+        for nombre, valor in (inf.get("senales_max") or {}).items():
+            if valor is None:
+                continue
+            previo = senales_max.get(nombre)
+            if previo is None or float(valor) > float(previo):
+                senales_max[nombre] = float(valor)
+
+        conceptos.update(inf.get("conceptos_premisa") or {})
+        ventanas_detalle.append({
+            "i": i,
+            "ivr": val,
+            "ok": True,
+            "n_evidencias": inf.get("n_evidencias", 0),
+        })
+
+    if mejor_informe is None:
+        return ultimo_fallido, {}
+
+    noticia_proc = NoticiaProcesada(
+        url="",
+        categoria="",
+        titulo="",
+        ok=True,
+        n_ventanas=len(vs),
+        senales_max=senales_max,
+        conceptos_premisa=conceptos,
+        ventanas_detalle=ventanas_detalle,
+    )
+    caracteristicas = agregar_features(noticia_proc)
+
+    informe_final = dict(mejor_informe)
+    informe_final["conceptos_premisa"] = conceptos
+    informe_final["n_ventanas"] = len(vs)
+    return informe_final, caracteristicas
+
+
 # ----------------------------------------------------------------------------------------
 # Núcleo del flujo
 # ----------------------------------------------------------------------------------------
@@ -187,17 +268,28 @@ def evaluar_noticia(
         resultado.premisa = texto
 
     # 2. Calcular el IVR sobre la premisa (corpus base o combinado con expansión dinámica).
+    #    En producción (vector_caracteristicas is None) se aplica la misma ventana deslizante
+    #    (175 palabras, solape 50) + agregar_features() que en entrenamiento para eliminar el
+    #    desajuste entrenamiento/inferencia (*train/serve skew*).
     if calcular_ivr is None:
         from src.vectorizacion.ivr import calcular_ivr as calcular_ivr
 
+    def _ejecutar_ivr(fn_consulta) -> tuple[dict | None, dict[str, float]]:
+        if vector_caracteristicas is None:
+            return _evaluar_con_ventanas(premisa, calcular_ivr, n_resultados, fn_consulta)
+        inf = _invocar_ivr(calcular_ivr, premisa, n_resultados, fn_consulta)
+        car = vector_caracteristicas(inf) if (inf and inf.get("ok")) else {}
+        return inf, car
+
     resumen_pdf = None
+    caracteristicas: dict[str, float] = {}
     if ruta_pdf is not None:
         ruta_pdf_obj = Path(ruta_pdf)
         if cargar_pdf_dinamico is not None or consultar_combinado is not None:
             try:
                 if cargar_pdf_dinamico is not None:
                     resumen_pdf = cargar_pdf_dinamico(ruta_pdf_obj)
-                informe = _invocar_ivr(calcular_ivr, premisa, n_resultados, consultar_combinado)
+                informe, caracteristicas = _ejecutar_ivr(consultar_combinado)
             except Exception as e:
                 resultado.errores.append(f"Error en expansión dinámica del PDF ({type(e).__name__}: {e}).")
                 return resultado
@@ -206,12 +298,12 @@ def evaluar_noticia(
             try:
                 with SesionExpansion() as sesion:
                     resumen_pdf = sesion.cargar_pdf(ruta_pdf_obj)
-                    informe = _invocar_ivr(calcular_ivr, premisa, n_resultados, sesion.consultar_combinado)
+                    informe, caracteristicas = _ejecutar_ivr(sesion.consultar_combinado)
             except ExpansionError as e:
                 resultado.errores.append(f"Error en expansión dinámica del PDF ({e}).")
                 return resultado
     else:
-        informe = _invocar_ivr(calcular_ivr, premisa, n_resultados, None)
+        informe, caracteristicas = _ejecutar_ivr(None)
 
     if not informe or not informe.get("ok"):
         motivo = (informe or {}).get("motivo", "informe inválido")
@@ -227,10 +319,7 @@ def evaluar_noticia(
             "resumen": resumen_pdf,
         }
 
-    # 3. Vector de características para el Random Forest.
-    if vector_caracteristicas is None:
-        from src.vectorizacion.ivr import vector_caracteristicas as vector_caracteristicas
-    caracteristicas = vector_caracteristicas(informe)
+    # 3. Verificar que se construyó el vector de características para el Random Forest.
     if not caracteristicas:
         resultado.errores.append("No se pudo construir el vector de características del IVR.")
         return resultado

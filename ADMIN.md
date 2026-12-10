@@ -27,27 +27,81 @@ colección separada que se puede editar y eliminar sin tocar la base.
 
 ---
 
-## 2. Despliegue con Docker (recomendado)
+## 2. Despliegue en contenedor Incus
 
-Es el método más portable: un `Dockerfile` y un `docker-compose.yml`, sin
-instalar Python ni dependencias en el servidor.
+> Para un agente o instalación paso a paso, usar el runbook
+> **[INSTALACION_AGENTE.md](INSTALACION_AGENTE.md)**: incluye preflight, el paso
+> crítico de restaurar el corpus y el playbook de errores.
+
+El proyecto es Python puro: **no necesita Docker**. En Incus se crea un contenedor
+y se clona el repositorio dentro.
 
 ```bash
-# 1. Copiar el proyecto al servidor (git clone o scp)
-# 2. Configurar variables
-cp .env.example .env
-nano .env            # poner TYPESAFE_API_KEY y VV_CORS_ORIGINS
+# En el host Incus
+incus launch images:ubuntu/24.04 verificador   # Python 3.12 (Debian 12 trae 3.11)
+incus exec verificador -- bash
 
-# 3. Levantar
-docker compose up -d --build
+# Dentro del contenedor
+apt update && apt install -y python3 python3-venv python3-pip git curl
+adduser --system --group --home /opt/verificador verificador
+su -s /bin/bash verificador
 
-# 4. Ver estado
-docker compose logs -f
-curl http://localhost:8000/health
+git clone <URL_DEL_REPO> /opt/verificador
+cd /opt/verificador
+bash deploy/instalar.sh
 ```
 
-Los datos (ChromaDB, SQLite, PDFs y caché del modelo) quedan en el volumen
-`datos`, así que `docker compose down` no los borra.
+> `deploy/instalar.sh` crea el venv, instala torch CPU y las versiones **exactas**
+de `requirements.lock.txt` (las que pasan la suite de pruebas).
+
+### Publicar el puerto
+
+```bash
+# En el host: reenviar un puerto del host al contenedor
+incus config device add verificador web proxy \
+    listen=tcp:0.0.0.0:8000 connect=tcp:127.0.0.1:8000
+```
+
+### Arranque automático dentro del contenedor
+
+Instalar el unit de systemd incluido (ver sección 3) dentro del contenedor; Incus
+lo respeta al iniciar el contenedor.
+
+---
+
+## 3. Despliegue directo en el servidor (systemd)
+
+El camino más simple y el que menos piezas mueve: clonar el repo y dejarlo como
+servicio del sistema.
+
+```bash
+# 1. Clonar como el usuario del servicio
+sudo adduser --system --group --home /opt/verificador verificador
+sudo -u verificador git clone <URL_DEL_REPO> /opt/verificador
+cd /opt/verificador
+
+# 2. Instalar (venv + torch CPU + lock)
+sudo -u verificador bash deploy/instalar.sh
+
+# 3. Configurar variables de entorno
+sudo -u verificador cp .env.example .env
+sudo -u verificador nano .env      # TYPESAFE_API_KEY y VV_CORS_ORIGINS
+
+# 4. Servicio systemd
+sudo cp deploy/verificador.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now verificador
+systemctl status verificador
+curl http://127.0.0.1:8000/health
+```
+
+El unit ya trae `EnvironmentFile`, `RestartSec`, usuario sin privilegios,
+`ReadWritePaths=/opt/verificador/data` y `MemoryMax=3G`. Ajustar `WorkingDirectory`
+y `User` si se clona en otra ruta.
+
+> **workers = 1**: ChromaDB persistente y el modelo en memoria no admiten varias
+> instancias escribiendo a la vez. Para escalar, usar una réplica con su propio
+> volumen `data/` detrás de un balanceador.
 
 ### HTTPS
 
@@ -63,28 +117,33 @@ En `.env`, acotar `VV_CORS_ORIGINS` al dominio del panel y al ID de la extensió
 
 ---
 
-## 3. Despliegue sin Docker (alternativa)
+## 3-bis. Actualizar sin romper nada
+
+El riesgo real de una actualización no es el empaquetado, son **las
+actualizaciones de dependencias**. Por eso:
+
+- `pyproject.toml` declara rangos (`>=`), pero el servidor instala
+  **`requirements.lock.txt`** con versiones exactas.
+- `deploy/actualizar.sh` solo reinstala dependencias si el lock cambió, y si el
+  servicio no queda sano muestra cómo volver a la revisión anterior.
 
 ```bash
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -e .
-export TYPESAFE_API_KEY="..."
-uvicorn src.api.servidor:app --host 0.0.0.0 --port 8000 --workers 1
+cd /opt/verificador
+sudo -u verificador bash deploy/actualizar.sh
 ```
 
-> **workers = 1**: ChromaDB persistente y el modelo en memoria no están pensados
-> para varios workers escribiendo a la vez. Para escalar, usar una réplica con
-> volumen propio detrás de un balanceador.
+Qué hace, en orden: `git pull --ff-only` → reinstala el lock solo si cambió →
+re-registra el paquete editable → reinicia el servicio → espera `/health` hasta
+60 s → si falla, imprime los pasos de rollback.
 
-Con systemd, un unit mínimo:
+Para actualizar dependencias a propósito (y probarlas antes):
 
-```ini
-[Service]
-WorkingDirectory=/opt/verificador
-EnvironmentFile=/opt/verificador/.env
-ExecStart=/opt/verificador/.venv/bin/uvicorn src.api.servidor:app --host 0.0.0.0 --port 8000
-Restart=always
+```bash
+# en una rama, no en producción
+pip install --upgrade <paquete>
+pytest -q                       # deben pasar los 254 tests
+pip freeze | grep -viE "^(torch|triton|nvidia|verificador)" > requirements.lock.txt
+git commit -am "chore(deps): actualiza <paquete>"
 ```
 
 ---
@@ -200,15 +259,24 @@ La regla vive en `src/presentacion.py` (única fuente de verdad).
 
 ## 10. Copias de seguridad
 
-Todo el estado está en `data/`:
+Todo el estado está en `data/` (sin base de datos externa que respaldar):
 
 ```bash
-docker run --rm -v verificador_datos:/datos -v "$PWD":/backup alpine \
-  tar czf /backup/backup-$(date +%F).tar.gz -C /datos .
+# En el servidor o dentro del contenedor Incus
+cd /opt/verificador
+tar czf /var/backups/verificador-$(date +%F).tar.gz data/
 ```
 
-Incluye `admin/admin.db` (usuarios, docs, telemetría), `chroma/` (ambos corpus) y
-`admin/pdf/`.
+Incluye `data/admin/admin.db` (usuarios, documentos, telemetría), `data/chroma/`
+(ambos corpus) y `data/admin/pdf/` (PDFs cargados).
+
+Restaurar:
+
+```bash
+sudo systemctl stop verificador
+cd /opt/verificador && tar xzf /var/backups/verificador-2026-01-01.tar.gz
+sudo systemctl start verificador
+```
 
 ---
 
@@ -218,5 +286,6 @@ Incluye `admin/admin.db` (usuarios, docs, telemetría), `chroma/` (ambos corpus)
 - [ ] Acotar `VV_CORS_ORIGINS` al dominio real y al ID de la extensión.
 - [ ] Servir por **HTTPS**.
 - [ ] Contraseñas de al menos 10 caracteres; guardar el primer acceso en un gestor.
-- [ ] Programar la copia de seguridad de `data/`.
+- [ ] Programar la copia de seguridad de `data/` (cron diario).
 - [ ] Verificar `/health` con el monitor del servidor.
+- [ ] Actualizar solo con `deploy/actualizar.sh` (versiones fijadas en el lock).

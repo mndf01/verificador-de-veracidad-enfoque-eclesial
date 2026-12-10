@@ -1,0 +1,33 @@
+[Unit]
+Description=Verificador de Veracidad (API + panel admin)
+Documentation=file:/opt/verificador/ADMIN.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=verificador
+Group=verificador
+# Ajustar si el proyecto se clona en otra ruta.
+WorkingDirectory=/opt/verificador
+EnvironmentFile=/opt/verificador/.env
+# Un solo worker: ChromaDB persistente y el modelo en memoria no admiten varias
+# instancias escribiendo a la vez.
+ExecStart=/opt/verificador/.venv/bin/uvicorn src.api.servidor:app \
+    --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers
+Restart=always
+RestartSec=5
+
+# Endurecimiento básico
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/verificador/data
+
+# Límites razonables para un servidor compartido
+MemoryMax=3G
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

@@ -268,11 +268,20 @@ def procesar_noticia(
                 senales_max[nombre] = float(valor)
         conceptos.update(informe.get("conceptos_premisa") or {})
 
+        evs_w = informe.get("evidencias") or []
+        sb_evs = [float(e["senales"]["sb"]) for e in evs_w if (e.get("senales") or {}).get("sb") is not None]
+        lit_evs = [float(e["senales"]["literal"]) for e in evs_w if (e.get("senales") or {}).get("literal") is not None]
+
         res.ventanas_detalle.append({
             "i": i,
             "ivr": val,
             "ok": True,
             "n_evidencias": informe.get("n_evidencias", 0),
+            "sb_max": max(sb_evs) if sb_evs else None,
+            "sb_medio": (sum(sb_evs) / len(sb_evs)) if sb_evs else None,
+            "sb_min": min(sb_evs) if sb_evs else None,
+            "literal_max": max(lit_evs) if lit_evs else None,
+            "literal_medio": (sum(lit_evs) / len(lit_evs)) if lit_evs else None,
         })
 
     if not ivrs:

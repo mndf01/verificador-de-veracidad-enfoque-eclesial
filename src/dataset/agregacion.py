@@ -83,6 +83,16 @@ def agregar_features(res: NoticiaProcesada) -> dict[str, float]:
     n_evid_max = max(int(v.get("n_evidencias", 0)) for v in detalle)
 
     senales_max = res.senales_max or {}
+    sb_medios = [float(v["sb_medio"]) for v in detalle if v.get("sb_medio") is not None]
+    sb_mins = [float(v["sb_min"]) for v in detalle if v.get("sb_min") is not None]
+    lit_medios = [float(v["literal_medio"]) for v in detalle if v.get("literal_medio") is not None]
+
+    sb_max = float(senales_max.get("sb") or 0.0)
+    sb_medio = (sum(sb_medios) / len(sb_medios)) if sb_medios else ivr_medio
+    sb_min = min(sb_mins) if sb_mins else ivr_min
+    literal_max = float(senales_max.get("literal") or 0.0)
+    literal_medio = (sum(lit_medios) / len(lit_medios)) if lit_medios else 0.0
+
     features = {
         "n_evidencias": float(n_evid_max),
         "n_conceptos_premisa": float(len(res.conceptos_premisa) if res.conceptos_premisa else 0),
@@ -90,12 +100,12 @@ def agregar_features(res: NoticiaProcesada) -> dict[str, float]:
         "ivr_medio": ivr_medio,
         "ivr_min": ivr_min,
         "ivr_brecha": ivr_max - ivr_medio,
-        "sb_max": float(senales_max.get("sb") or ivr_max),
-        "sb_medio": ivr_medio,
-        "sb_min": ivr_min,
-        "sb_brecha": ivr_max - ivr_min,
-        "literal_max": float(senales_max.get("literal") or 0.0),
-        "literal_medio": ivr_medio,
+        "sb_max": sb_max,
+        "sb_medio": sb_medio,
+        "sb_min": sb_min,
+        "sb_brecha": sb_max - sb_min,
+        "literal_max": literal_max,
+        "literal_medio": literal_medio,
         "ontologico_max": float(senales_max.get("ontologico") or 0.0),
         "so_disponible": 1.0 if senales_max.get("ontologico") is not None else 0.0,
         "terminos_compartidos_max": float(senales_max.get("terminos_compartidos") or 0.0),

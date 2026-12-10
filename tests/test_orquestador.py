@@ -348,6 +348,80 @@ class TestVectorDelModelo(unittest.TestCase):
         for nombre in ("sb_max", "literal_medio", "ontologico_max", "autoridad_max"):
             self.assertIn(nombre, CARACTERISTICAS_SIN_IVR)
 
+    def test_paridad_exacta_entrenamiento_vs_inferencia_en_vivo(self):
+        """Entrenamiento (procesar_noticia+agregar_features) e inferencia (orquestador+vector_caracteristicas)
+        deben producir exactamente el mismo vector de 12 señales puras (sin fuga de ivr_medio)."""
+        from src.dataset.agregacion import agregar_features
+        from src.dataset.generador import UrlNoticia, procesar_noticia
+        from src.modelo.rf import CARACTERISTICAS_SIN_IVR
+        from src.vectorizacion import ivr
+
+        # Simula ventanas con señales distintas (SB, literal, SO, J) para detectar cualquier desfase
+        def ivr_determinista(ventana: str, n_resultados: int = 5, consultar_fn=None) -> dict:
+            n_pal = len(ventana.split())
+            s1 = 0.60 + (n_pal % 7) * 0.03
+            s2 = 0.50 + (n_pal % 5) * 0.02
+            l1 = 0.04 + (n_pal % 4) * 0.02
+            l2 = 0.01 + (n_pal % 3) * 0.01
+            so1 = 0.80 if n_pal % 2 == 0 else 0.50
+            j1 = 0.85
+            ivr1 = round(0.4 * s1 + 0.25 * l1 + 0.2 * so1 + 0.15 * j1, 6)
+            ivr2 = round(0.4 * s2 + 0.25 * l2 + 0.2 * 0.0 + 0.15 * 0.55, 6)
+            ev1 = {**_EVIDENCIA, "senales": {"sb": s1, "literal": l1, "ontologico": so1, "autoridad": j1, "terminos_compartidos": 0.2}, "ivr": ivr1}
+            ev2 = {**_EVIDENCIA, "senales": {"sb": s2, "literal": l2, "ontologico": 0.0, "autoridad": 0.55, "terminos_compartidos": 0.1}, "ivr": ivr2}
+            return {
+                "ok": True,
+                "premisa": ventana,
+                "n_evidencias": 2,
+                "pesos": {"sb": 0.4, "literal": 0.25, "ontologico": 0.2, "autoridad": 0.15},
+                "conceptos_premisa": {"ID_BAUTISMO": "Sacramentos y Liturgia"},
+                "ivr": ivr1,
+                "ivr_max": ivr1,
+                "ivr_medio": (ivr1 + ivr2) / 2,
+                "ivr_min": ivr2,
+                "mejor": ev1,
+                "senales_max": {"sb": s1, "literal": l1, "ontologico": so1, "autoridad": j1, "terminos_compartidos": 0.2},
+                "evidencias": [ev1, ev2],
+            }
+
+        for nombre_caso, texto in [
+            ("una_ventana", "palabra " * 90),
+            ("multi_ventana", "palabra " * 420),
+        ]:
+            with self.subTest(caso=nombre_caso):
+                # 1. Ruta de entrenamiento
+                item = UrlNoticia(id=1, url="https://ejemplo.com/n", categoria="afin", titulo="T", relevancia="5", dominio="ejemplo.com")
+                proc = procesar_noticia(item, extraer_contenido=lambda _u: texto, calcular_ivr=ivr_determinista)
+                vec_train = agregar_features(proc)
+
+                # 2. Ruta de inferencia en vivo (orquestador + ivr.vector_caracteristicas)
+                capturado = {}
+                def _capturar_pred(clf, le, x_row):
+                    capturado["x_row"] = x_row
+                    return _pred_fake(clf, le, x_row)
+
+                orquestador.evaluar_noticia(
+                    url="https://ejemplo.com/n",
+                    premisa=texto,
+                    extraer_contenido=lambda _u: texto,
+                    calcular_ivr=ivr_determinista,
+                    vector_caracteristicas=ivr.vector_caracteristicas,
+                    cargar_modelo=lambda _r: _modelo_fake(),
+                    predecir=_capturar_pred,
+                )
+                vec_live = dict(zip(CARACTERISTICAS_SIN_IVR, capturado["x_row"]))
+
+                for col in CARACTERISTICAS_SIN_IVR:
+                    self.assertAlmostEqual(
+                        vec_train[col],
+                        vec_live[col],
+                        places=10,
+                        msg=f"Desfase en feature '{col}' ({nombre_caso}): train={vec_train[col]} vs live={vec_live[col]}",
+                    )
+                # Confirmar que literal_medio refleja señal literal real (<< ivr_medio), sin fuga
+                self.assertLess(vec_train["literal_medio"], 0.15)
+                self.assertNotAlmostEqual(vec_train["literal_medio"], vec_train["ivr_medio"], places=2)
+
 
 class TestVeredictoParaInterfaz(unittest.TestCase):
     def test_mapeo_español(self):

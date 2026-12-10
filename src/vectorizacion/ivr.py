@@ -460,9 +460,11 @@ def vector_caracteristicas(informe: dict) -> dict[str, float]:
     senales_max = informe["senales_max"]
     evidencias = informe["evidencias"]
     ivr_max, ivr_medio, ivr_min = informe["ivr_max"], informe["ivr_medio"], informe["ivr_min"]
+    senales_ag = informe.get("senales_agregadas") or {}
     sb_max = senales_max["sb"] or 0.0
-    sb_medio = _medio([e["senales"]["sb"] for e in evidencias]) or 0.0
-    sb_min = _minimo([e["senales"]["sb"] for e in evidencias]) or 0.0
+    sb_medio = float(senales_ag["sb_medio"]) if "sb_medio" in senales_ag else (_medio([e["senales"]["sb"] for e in evidencias]) or 0.0)
+    sb_min = float(senales_ag["sb_min"]) if "sb_min" in senales_ag else (_minimo([e["senales"]["sb"] for e in evidencias]) or 0.0)
+    literal_medio = float(senales_ag["literal_medio"]) if "literal_medio" in senales_ag else (_medio([e["senales"]["literal"] for e in evidencias]) or 0.0)
     ontologico_max = senales_max["ontologico"]
 
     return {
@@ -477,7 +479,7 @@ def vector_caracteristicas(informe: dict) -> dict[str, float]:
         "sb_min": sb_min,
         "sb_brecha": sb_max - sb_min,
         "literal_max": senales_max["literal"] or 0.0,
-        "literal_medio": _medio([e["senales"]["literal"] for e in evidencias]) or 0.0,
+        "literal_medio": literal_medio,
         "ontologico_max": ontologico_max or 0.0,
         "so_disponible": 1.0 if ontologico_max is not None else 0.0,
         "terminos_compartidos_max": senales_max["terminos_compartidos"] or 0.0,

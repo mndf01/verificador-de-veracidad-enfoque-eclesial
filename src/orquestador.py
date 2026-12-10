@@ -170,6 +170,26 @@ def _evaluar_premisa_con_ventanas(
     ivr_medio = sum(valores_ivr) / len(valores_ivr)
     ivr_min = min(valores_ivr)
 
+    # Estadísticas reales multi-ventana (paridad exacta con src/dataset/agregacion.py)
+    sb_medios_w: list[float] = []
+    sb_mins_w: list[float] = []
+    lit_medios_w: list[float] = []
+    for inf_w in informes:
+        evs_w = inf_w.get("evidencias") or []
+        sb_evs = [float(e["senales"]["sb"]) for e in evs_w if (e.get("senales") or {}).get("sb") is not None]
+        lit_evs = [float(e["senales"]["literal"]) for e in evs_w if (e.get("senales") or {}).get("literal") is not None]
+        if sb_evs:
+            sb_medios_w.append(sum(sb_evs) / len(sb_evs))
+            sb_mins_w.append(min(sb_evs))
+        if lit_evs:
+            lit_medios_w.append(sum(lit_evs) / len(lit_evs))
+
+    senales_agregadas = {
+        "sb_medio": (sum(sb_medios_w) / len(sb_medios_w)) if sb_medios_w else 0.0,
+        "sb_min": min(sb_mins_w) if sb_mins_w else 0.0,
+        "literal_medio": (sum(lit_medios_w) / len(lit_medios_w)) if lit_medios_w else 0.0,
+    }
+
     return {
         "ok": True,
         "premisa": premisa,
@@ -183,6 +203,7 @@ def _evaluar_premisa_con_ventanas(
         "ivr_min": ivr_min,
         "mejor": mejor.get("mejor"),
         "senales_max": senales_max,
+        "senales_agregadas": senales_agregadas,
         "evidencias": mejor.get("evidencias", []),
     }
 

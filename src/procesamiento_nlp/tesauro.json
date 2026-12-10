@@ -89,7 +89,12 @@
         "Encarnizamiento terapéutico",
         "Cuidados paliativos",
         "Muerte digna",
-        "Eutanasia"
+        "Eutanasia",
+        "Samaritanus bonus",
+        "Obstinación terapéutica",
+        "Fases críticas y terminales",
+        "Enfermos terminales y eutanasia",
+        "Alimentación e hidratación artificial"
       ],
       "categoria": "Doctrina Social y Política"
     },
@@ -193,7 +198,13 @@
         "Movimiento ecuménico",
         "Diálogo ecuménico",
         "Consejo Mundial de Iglesias",
-        "Semana de Oración por la Unidad"
+        "Semana de Oración por la Unidad",
+        "Comunidades eclesiales separadas",
+        "Comunidades protestantes",
+        "Reforma protestante",
+        "Luteranismo",
+        "Anglicanismo",
+        "Diálogo teológico ecuménico"
       ],
       "categoria": "Relaciones Internacionales y Ecumenismo"
     },
@@ -210,7 +221,11 @@
         "Encuentro interreligioso",
         "Fraternidad interreligiosa",
         "Religiones monoteístas",
-        "Budismo e hinduismo"
+        "Budismo e hinduismo",
+        "Nostra aetate",
+        "Pluralismo religioso",
+        "Teología de las religiones",
+        "Diálogo entre religiones"
       ],
       "categoria": "Relaciones Internacionales y Ecumenismo"
     },
@@ -238,7 +253,10 @@
         "Acuerdos con la Santa Sede",
         "Laicidad del Estado",
         "Relaciones entre Iglesia y Estado",
-        "Autonomía del orden temporal"
+        "Autonomía del orden temporal",
+        "Participación de los católicos en la vida política",
+        "Católicos en la vida política",
+        "Potestad temporal y espiritual"
       ],
       "categoria": "Doctrina Social y Política"
     },
@@ -375,7 +393,15 @@
         "Padres conciliares",
         "Decreto conciliar",
         "Constitución conciliar",
-        "Concilio general"
+        "Concilio general",
+        "Concilio de Trento",
+        "Concilio de Nicea",
+        "Concilio de Calcedonia",
+        "Concilio de Éfeso",
+        "Concilio de Florencia",
+        "Concilio de Letrán",
+        "Concilio Vaticano I",
+        "Santo Concilio"
       ],
       "categoria": "Jerarquía y Gobierno Eclesiástico"
     },
@@ -405,7 +431,13 @@
         "Ordenación episcopal",
         "Ordenación diaconal",
         "Diácono permanente",
-        "Orden del presbiterado"
+        "Orden del presbiterado",
+        "Ordinatio sacerdotalis",
+        "Inter insigniores",
+        "Sacerdocio ministerial",
+        "Órdenes anglicanas",
+        "Apostolicae curae",
+        "Ministerio ordenado"
       ],
       "categoria": "Sacramentos y Liturgia"
     },
@@ -437,7 +469,13 @@
         "Santísimo Sacramento",
         "Misa",
         "Eucaristía",
-        "Comulgar"
+        "Comulgar",
+        "Transustanciación",
+        "Presencia real de Cristo",
+        "Consagración eucarística",
+        "Cuerpo y Sangre de Cristo",
+        "Sacrificio de la Misa",
+        "Especies eucarísticas"
       ],
       "categoria": "Sacramentos y Liturgia"
     },
@@ -451,7 +489,15 @@
         "Sacramento de la reconciliación",
         "Confesonario",
         "Perdón de los pecados",
-        "Penitencia sacramental"
+        "Penitencia sacramental",
+        "Contrición perfecta",
+        "Atrición",
+        "Satisfacción sacramental",
+        "Confesión auricular",
+        "Potestad de las llaves",
+        "Llaves de la Iglesia",
+        "Examen de conciencia",
+        "Absolución de los pecados"
       ],
       "categoria": "Sacramentos y Liturgia"
     },
@@ -489,7 +535,10 @@
         "Divorcio civil",
         "Fidelidad conyugal",
         "Divorciados vueltos a casar",
-        "Divorcio"
+        "Divorcio",
+        "Unidad e indisolubilidad",
+        "Vínculo indisoluble",
+        "Amoris laetitia"
       ],
       "categoria": "Sacramentos y Liturgia"
     },
@@ -505,7 +554,12 @@
         "Protección de menores",
         "Tolerancia cero en la Iglesia",
         "Encubrimiento de abusos",
-        "Vos estis lux mundi"
+        "Vos estis lux mundi",
+        "Abuso sexual de menores",
+        "Delitos contra menores",
+        "Abuso de poder en la Iglesia",
+        "Abuso de conciencia",
+        "Abuso espiritual"
       ],
       "categoria": "Derecho Penal Eclesiástico"
     },
@@ -606,7 +660,11 @@
         "Secretaría de Estado del Vaticano",
         "Gobierno central de la Iglesia",
         "Ciudad del Vaticano",
-        "Dicasterio para la Doctrina de la Fe"
+        "Dicasterio para la Doctrina de la Fe",
+        "Congregación para la Doctrina de la Fe",
+        "Sagrada Congregación",
+        "Santo Oficio",
+        "Cardenal Prefecto"
       ],
       "categoria": "Jerarquía y Gobierno Eclesiástico"
     },
@@ -702,7 +760,11 @@
         "Fiducia supplicans",
         "Pastoral con personas LGTB",
         "Uniones civiles del mismo sexo",
-        "Bendición pastoral no litúrgica"
+        "Bendición pastoral no litúrgica",
+        "Bendición de parejas irregulares",
+        "Parejas en situación irregular",
+        "Personas homosexuales",
+        "Atención pastoral a personas homosexuales"
       ],
       "categoria": "Doctrina Social y Política"
     },
@@ -717,7 +779,13 @@
         "Clonación humana",
         "Manipulación genética",
         "Dignitas personae",
-        "Donum vitae"
+        "Donum vitae",
+        "Maternidad subrogada",
+        "Embrión humano",
+        "Estatuto del embrión",
+        "Diagnóstico preimplantatorio",
+        "Células madre embrionarias",
+        "Inseminación artificial"
       ],
       "categoria": "Doctrina Social y Política"
     },
@@ -770,7 +838,12 @@
         "Dignidad de la persona humana",
         "Imagen de Dios",
         "Derecho a la vida",
-        "Inviolabilidad de la vida humana"
+        "Inviolabilidad de la vida humana",
+        "Dignitas infinita",
+        "Dignidad infinita",
+        "Dignidad ontológica",
+        "Dignidad intrínseca",
+        "Dignidad inalienable"
       ],
       "categoria": "Doctrina Social y Política"
     },
@@ -1143,7 +1216,12 @@
         "Sepultura eclesiástica",
         "Cremación de cadáveres",
         "Cenizas de los difuntos",
-        "Cementerio católico"
+        "Cementerio católico",
+        "Ad resurgendum cum Christo",
+        "Conservación de las cenizas",
+        "Dispersión de las cenizas",
+        "Sepultura de los difuntos",
+        "Urna cineraria"
       ],
       "categoria": "Sacramentos y Liturgia"
     },
@@ -1223,7 +1301,11 @@
         "Enseñanza social católica",
         "Magisterio social",
         "Encíclica social",
-        "Pastoral social"
+        "Pastoral social",
+        "Rerum novarum",
+        "Quadragesimo anno",
+        "Centesimus annus",
+        "Caritas in veritate"
       ],
       "categoria": "Doctrina Social y Política"
     },
@@ -1363,7 +1445,14 @@
         "Nuevo Testamento",
         "Sagrada Tradición",
         "Traducción ecuménica de la Biblia",
-        "Inspiración bíblica"
+        "Inspiración bíblica",
+        "Canon bíblico",
+        "Inspiración de la Escritura",
+        "Exégesis bíblica",
+        "Dei Verbum",
+        "Inerrancia de la Escritura",
+        "Providentissimus Deus",
+        "Divino afflante Spiritu"
       ],
       "categoria": "Jerarquía y Gobierno Eclesiástico"
     },
@@ -1375,7 +1464,15 @@
         "Carta encíclica",
         "Exhortación apostólica",
         "Motu proprio",
-        "Constitución apostólica"
+        "Constitución apostólica",
+        "Infalibilidad pontificia",
+        "Ex cathedra",
+        "Magisterio solemne",
+        "Magisterio ordinario",
+        "Magisterio universal",
+        "Magisterio definitivo",
+        "Sensus fidelium",
+        "Pastor Aeternus"
       ],
       "categoria": "Jerarquía y Gobierno Eclesiástico"
     },
@@ -1402,6 +1499,684 @@
         "Peregrinación jubilar"
       ],
       "categoria": "Sacramentos y Liturgia"
+    },
+    "ID_SANTISIMA_TRINIDAD": {
+      "termino_canonico": "Santísima Trinidad",
+      "variaciones_lexicas": [
+        "Misterio trinitario",
+        "Dios uno y trino",
+        "Tres personas divinas",
+        "Personas divinas",
+        "Naturaleza divina",
+        "Esencia divina",
+        "Dios Padre",
+        "Espíritu Santo",
+        "Hijo de Dios",
+        "Consustancial al Padre",
+        "Procesión del Espíritu Santo",
+        "Filioque",
+        "Trinidad de personas",
+        "Unidad de esencia",
+        "Relaciones trinitarias"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_ATRIBUTOS_DIVINOS": {
+      "termino_canonico": "Existencia de Dios",
+      "variaciones_lexicas": [
+        "Atributos divinos",
+        "Ciencia de Dios",
+        "Voluntad de Dios",
+        "Omnipotencia divina",
+        "Providencia divina",
+        "Sabiduría divina",
+        "Bondad divina",
+        "Misericordia de Dios",
+        "Justicia divina",
+        "Eternidad de Dios",
+        "Conocimiento de Dios",
+        "Nombres de Dios",
+        "Cinco vías",
+        "Causa primera",
+        "Perfección divina",
+        "Teología natural",
+        "Sustancia divina"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_CRISTOLOGIA_ENCARNACION": {
+      "termino_canonico": "Verbo encarnado",
+      "variaciones_lexicas": [
+        "Encarnación del Verbo",
+        "Misterio de la Encarnación",
+        "Unión hipostática",
+        "Pasión de Cristo",
+        "Resurrección de Cristo",
+        "Muerte y resurrección de Cristo",
+        "Cuerpo de Cristo",
+        "Señor Jesucristo",
+        "Jesús de Nazaret",
+        "Divinidad de Cristo",
+        "Humanidad de Cristo",
+        "Naturaleza humana de Cristo",
+        "Cristología",
+        "Hijo de Dios hecho hombre",
+        "Ascensión de Cristo",
+        "Sagrado Corazón de Jesús",
+        "Sangre de Cristo",
+        "Cruz de Cristo",
+        "Arrianismo",
+        "Nestorianismo",
+        "Monofisismo",
+        "Dos naturalezas en Cristo"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_SALVACION_REDENCION": {
+      "termino_canonico": "Economía de la salvación",
+      "variaciones_lexicas": [
+        "Historia de la salvación",
+        "Salvación eterna",
+        "Salvación en Cristo",
+        "Unicidad salvífica",
+        "Universalidad salvífica",
+        "Obra redentora",
+        "Redención del género humano",
+        "Redención de Cristo",
+        "Misterio pascual",
+        "Mediador único",
+        "Dominus Iesus",
+        "Placuit Deo",
+        "Plan de salvación",
+        "Salvación de las almas",
+        "Soteriología",
+        "Salvador del mundo",
+        "Gracia de Cristo"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_MARIOLOGIA": {
+      "termino_canonico": "Madre de Dios",
+      "variaciones_lexicas": [
+        "Inmaculada Concepción",
+        "Asunción de María",
+        "Virgen María",
+        "Maternidad divina",
+        "Perpetua virginidad",
+        "Virginidad de María",
+        "Mater Populi fidelis",
+        "Corredentora",
+        "Mediadora de todas las gracias",
+        "Títulos marianos",
+        "Dogmas marianos",
+        "Mariología",
+        "Theotokos",
+        "Munificentissimus Deus",
+        "Ineffabilis Deus",
+        "Corazón Inmaculado de María"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_CREACION_ANTROPOLOGIA": {
+      "termino_canonico": "Creación del mundo",
+      "variaciones_lexicas": [
+        "Creación ex nihilo",
+        "Alma humana",
+        "Alma inmortal",
+        "Inmortalidad del alma",
+        "Alma racional",
+        "Alma espiritual",
+        "Creación del hombre",
+        "Imagen y semejanza de Dios",
+        "Cuerpo y alma",
+        "Antropología cristiana",
+        "Teología de la creación",
+        "Creación y evolución",
+        "Dios creador",
+        "Humani generis",
+        "Poligenismo",
+        "Naturaleza humana creada"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_ANGELOLOGIA": {
+      "termino_canonico": "Naturaleza angélica",
+      "variaciones_lexicas": [
+        "Ángeles de Dios",
+        "Ángel de la guarda",
+        "Jerarquía angélica",
+        "Criaturas espirituales",
+        "Sustancias espirituales",
+        "Santos ángeles",
+        "Ángeles del cielo",
+        "Ángeles buenos",
+        "Ángeles malos",
+        "Angelología"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_DEMONOLOGIA_EXORCISMO": {
+      "termino_canonico": "Demonología",
+      "variaciones_lexicas": [
+        "Fe cristiana y demonología",
+        "Exorcismo",
+        "Rito del exorcismo",
+        "Sacerdote exorcista",
+        "Posesión diabólica",
+        "Espíritus malignos",
+        "Ángeles caídos",
+        "Acción del demonio",
+        "Poder del demonio",
+        "Tentación diabólica",
+        "Prácticas ocultistas"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_PECADO_ORIGINAL": {
+      "termino_canonico": "Pecado original",
+      "variaciones_lexicas": [
+        "Culpa original",
+        "Caída original",
+        "Pecado de Adán",
+        "Justicia original",
+        "Estado de inocencia",
+        "Transmisión del pecado original",
+        "Naturaleza caída"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_CONCUPISCENCIA": {
+      "termino_canonico": "Concupiscencia",
+      "variaciones_lexicas": [
+        "Concupiscencia de la carne",
+        "Apetito concupiscible",
+        "Apetito sensitivo",
+        "Deseo desordenado",
+        "Inclinación al pecado",
+        "Fomes peccati",
+        "Pasiones del alma"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_PECADO_MORAL": {
+      "termino_canonico": "Pecado mortal",
+      "variaciones_lexicas": [
+        "Pecado venial",
+        "Pecado grave",
+        "Pecados capitales",
+        "Ocasión de pecado",
+        "Estado de pecado",
+        "Pecado actual",
+        "Gravedad del pecado",
+        "Malicia moral",
+        "Acto intrínsecamente malo",
+        "Vicios capitales",
+        "Vicios y pecados",
+        "Pecado contra el Espíritu Santo",
+        "Pecado de blasfemia",
+        "Blasfemia contra Dios",
+        "Pecado de idolatría",
+        "Culto idolátrico",
+        "Remisión de los pecados"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_GRACIA_JUSTIFICACION": {
+      "termino_canonico": "Gracia de Dios",
+      "variaciones_lexicas": [
+        "Gracia santificante",
+        "Gracia habitual",
+        "Gracia actual",
+        "Gracia eficaz",
+        "Gracia suficiente",
+        "Gracia sobrenatural",
+        "Justificación del impío",
+        "Doctrina de la justificación",
+        "Decreto sobre la justificación",
+        "Mérito sobrenatural",
+        "Vida de gracia",
+        "Estado de gracia",
+        "Don sobrenatural",
+        "Orden sobrenatural",
+        "Pelagianismo",
+        "Semipelagianismo",
+        "Jansenismo",
+        "Auxilio de la gracia",
+        "Gracia divina"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_PREDESTINACION": {
+      "termino_canonico": "Predestinación",
+      "variaciones_lexicas": [
+        "Predestinación divina",
+        "Reprobación eterna",
+        "Libro de la vida",
+        "Elección divina",
+        "Voluntad salvífica universal",
+        "Preciencia divina"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_LIBRE_ALBEDRIO_CONCIENCIA": {
+      "termino_canonico": "Libre albedrío",
+      "variaciones_lexicas": [
+        "Actos humanos",
+        "Conciencia moral",
+        "Juicio de conciencia",
+        "Conciencia errónea",
+        "Recta razón",
+        "Libertad cristiana",
+        "Voluntad libre",
+        "Acto voluntario",
+        "Certeza moral",
+        "Responsabilidad moral",
+        "Bien moral",
+        "Mal moral",
+        "Acto humano"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_LEY_MORAL_NATURAL": {
+      "termino_canonico": "Ley natural",
+      "variaciones_lexicas": [
+        "Ley divina",
+        "Ley eterna",
+        "Ley moral",
+        "Ley evangélica",
+        "Ley nueva",
+        "Ley antigua",
+        "Ley mosaica",
+        "Preceptos morales",
+        "Orden moral",
+        "Ley positiva",
+        "Derecho natural",
+        "Ley humana",
+        "Precepto divino"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_DECALOGO": {
+      "termino_canonico": "Decálogo",
+      "variaciones_lexicas": [
+        "Diez mandamientos",
+        "Preceptos del Decálogo",
+        "Mandamientos de Dios",
+        "Mandamientos de la ley de Dios",
+        "Mandamientos divinos",
+        "Tablas de la Ley"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_VIRTUDES_TEOLOGALES": {
+      "termino_canonico": "Virtudes teologales",
+      "variaciones_lexicas": [
+        "Virtud de la fe",
+        "Virtud de la esperanza",
+        "Virtud de la caridad",
+        "Acto de fe",
+        "Fe sobrenatural",
+        "Fe católica",
+        "Fe cristiana",
+        "Profesión de fe",
+        "Amor a Dios",
+        "Amor divino",
+        "Caridad cristiana",
+        "Caridad fraterna",
+        "Siete dones del Espíritu Santo",
+        "Esperanza cristiana",
+        "Vida cristiana",
+        "Amor de caridad",
+        "Amor del prójimo"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_VIRTUDES_CARDINALES": {
+      "termino_canonico": "Virtudes morales",
+      "variaciones_lexicas": [
+        "Virtudes cardinales",
+        "Virtud de la prudencia",
+        "Virtud de la justicia",
+        "Virtud de la fortaleza",
+        "Virtud de la templanza",
+        "Virtud de la castidad",
+        "Virtud de la humildad",
+        "Virtud de la religión",
+        "Virtud de la obediencia",
+        "Virtudes intelectuales",
+        "Hábitos virtuosos",
+        "Rectitud moral",
+        "Virtud sobrenatural",
+        "Virtud infusa"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_BIENAVENTURANZA": {
+      "termino_canonico": "Bienaventuranza",
+      "variaciones_lexicas": [
+        "Bienaventuranza eterna",
+        "Bienaventuranza perfecta",
+        "Fin último del hombre",
+        "Visión beatífica",
+        "Felicidad eterna",
+        "Beatitud eterna",
+        "Gozo eterno"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_ESCATOLOGIA_NOVISIMOS": {
+      "termino_canonico": "Vida eterna",
+      "variaciones_lexicas": [
+        "Juicio final",
+        "Juicio particular",
+        "Resurrección de la carne",
+        "Resurrección de los muertos",
+        "Resurrección universal",
+        "Reino de Dios",
+        "Reino de los cielos",
+        "Infierno eterno",
+        "Pena eterna",
+        "Condenación eterna",
+        "Escatología",
+        "Novísimos",
+        "Parusía",
+        "Gloria eterna",
+        "Segunda venida de Cristo"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_PURGATORIO": {
+      "termino_canonico": "Purgatorio",
+      "variaciones_lexicas": [
+        "Almas del purgatorio",
+        "Penas del purgatorio",
+        "Fuego del purgatorio",
+        "Purificación después de la muerte",
+        "Sufragios por los difuntos",
+        "Iglesia purgante"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_REVELACION_DEPOSITO_FE": {
+      "termino_canonico": "Revelación divina",
+      "variaciones_lexicas": [
+        "Depósito de la fe",
+        "Fe y razón",
+        "Verdades de fe",
+        "Verdades reveladas",
+        "Dogma de fe",
+        "Dogmas de la Iglesia",
+        "Doctrina católica",
+        "Doctrina de la fe",
+        "Símbolo de la fe",
+        "Símbolo apostólico",
+        "Símbolo niceno",
+        "Tradición apostólica",
+        "Transmisión de la fe",
+        "Teología dogmática",
+        "Teología moral",
+        "Modernismo teológico",
+        "Fideísmo",
+        "Racionalismo teológico",
+        "Indiferentismo religioso",
+        "Relativismo moral",
+        "Venite ad me",
+        "Mysterium Ecclesiae",
+        "Lamentabili",
+        "Pascendi",
+        "Juramento antimodernista",
+        "Razón natural",
+        "Verdad revelada"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_ORACION_ESPIRITUALIDAD": {
+      "termino_canonico": "Meditación cristiana",
+      "variaciones_lexicas": [
+        "Oración cristiana",
+        "Oración contemplativa",
+        "Oración mental",
+        "Experiencia espiritual",
+        "Vida espiritual",
+        "Dirección espiritual",
+        "Mística cristiana",
+        "Orationis formas",
+        "Quietismo",
+        "Adoración a Dios",
+        "Culto de latría",
+        "Culto de dulía",
+        "Piedad cristiana",
+        "Unión con Dios",
+        "Oración vocal",
+        "Oración de petición"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_FENOMENOS_SOBRENATURALES": {
+      "termino_canonico": "Fenómenos sobrenaturales",
+      "variaciones_lexicas": [
+        "Presuntos fenómenos sobrenaturales",
+        "Apariciones marianas",
+        "Apariciones de la Virgen",
+        "Presuntas apariciones",
+        "Revelación privada",
+        "Nihil obstat",
+        "Apariciones de Medjugorje",
+        "Fenómeno de Medjugorje",
+        "Mensajes de Medjugorje",
+        "Mensaje de Fátima",
+        "Secreto de Fátima",
+        "Presuntos mensajes",
+        "Falso misticismo",
+        "Discernimiento de fenómenos sobrenaturales",
+        "Experiencias místicas"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_CARISMAS_GRACIAS": {
+      "termino_canonico": "Dones carismáticos",
+      "variaciones_lexicas": [
+        "Iuvenescit Ecclesia",
+        "Dones jerárquicos y carismáticos",
+        "Don de profecía",
+        "Don de lenguas",
+        "Gracia gratis data",
+        "Carismas en la Iglesia",
+        "Discernimiento de carismas"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_INTELIGENCIA_ARTIFICIAL": {
+      "termino_canonico": "Antiqua et nova",
+      "variaciones_lexicas": [
+        "Inteligencia humana",
+        "Ética de la inteligencia artificial",
+        "Inteligencia artificial y dignidad humana",
+        "Inteligencia artificial e inteligencia humana",
+        "Inteligencia humana y artificial",
+        "Relación entre la inteligencia artificial",
+        "Iglesia e inteligencia artificial",
+        "Magisterio sobre inteligencia artificial",
+        "Moral de la inteligencia artificial"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_EXAMEN_DOCTRINAS": {
+      "termino_canonico": "Examen de las doctrinas",
+      "variaciones_lexicas": [
+        "Ratio Agendi",
+        "Vocación eclesial del teólogo",
+        "Donum veritatis",
+        "Obsequio religioso",
+        "Asentimiento de fe",
+        "Disenso teológico",
+        "Teología católica",
+        "Notificación doctrinal",
+        "Nota doctrinal",
+        "Error en materia de fe"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_PATRISTICA_ESCOLASTICA": {
+      "termino_canonico": "Padres de la Iglesia",
+      "variaciones_lexicas": [
+        "Doctores de la Iglesia",
+        "Tradición patrística",
+        "Doctor Angélico",
+        "Santo Tomás de Aquino",
+        "Suma Teológica",
+        "Teología escolástica",
+        "Filosofía escolástica",
+        "Tomismo",
+        "Patrística",
+        "Padres apostólicos"
+      ],
+      "categoria": "Teología Dogmática y Moral"
+    },
+    "ID_DELITOS_RESERVADOS": {
+      "termino_canonico": "Delitos más graves",
+      "variaciones_lexicas": [
+        "Delitos reservados",
+        "Graviora delicta",
+        "Notitia de delicto",
+        "Proceso penal extrajudicial",
+        "Medidas cautelares canónicas",
+        "Secreto de oficio",
+        "Delitos contra la fe",
+        "Delitos contra los sacramentos",
+        "Delitos contra la moral",
+        "Vademécum procesal",
+        "Presunta víctima",
+        "Normas sobre los delitos reservados",
+        "Sacramentorum sanctitatis tutela"
+      ],
+      "categoria": "Derecho Penal Eclesiástico"
+    },
+    "ID_MASONERIA": {
+      "termino_canonico": "Asociaciones masónicas",
+      "variaciones_lexicas": [
+        "Masonería",
+        "Logia masónica",
+        "Principios masónicos",
+        "Declaración sobre la masonería",
+        "Francmasonería"
+      ],
+      "categoria": "Derecho Penal Eclesiástico"
+    },
+    "ID_MONOGAMIA": {
+      "termino_canonico": "Monogamia",
+      "variaciones_lexicas": [
+        "Elogio de la monogamia",
+        "Nota doctrinal Una caro",
+        "Una sola carne",
+        "Poligamia",
+        "Unidad del matrimonio",
+        "Unión exclusiva",
+        "Vínculo exclusivo",
+        "Fidelidad matrimonial",
+        "Poliamor"
+      ],
+      "categoria": "Sacramentos y Liturgia"
+    },
+    "ID_VALIDEZ_SACRAMENTAL": {
+      "termino_canonico": "Validez de los sacramentos",
+      "variaciones_lexicas": [
+        "Gestis verbisque",
+        "Materia y forma",
+        "Fórmula bautismal",
+        "Fórmula sacramental",
+        "Carácter sacramental",
+        "Ex opere operato",
+        "Ministro del sacramento",
+        "Intención del ministro",
+        "Sacramentos de la Iglesia",
+        "Siete sacramentos",
+        "Institución de los sacramentos",
+        "Gracia sacramental",
+        "Sacramentos de la Nueva Ley"
+      ],
+      "categoria": "Sacramentos y Liturgia"
+    },
+    "ID_BENDICIONES_PASTORALES": {
+      "termino_canonico": "Sentido pastoral de las bendiciones",
+      "variaciones_lexicas": [
+        "Bendiciones pastorales",
+        "Bendiciones litúrgicas",
+        "Bendiciones no litúrgicas",
+        "Bendiciones espontáneas",
+        "Bendición de parejas",
+        "Ritual de bendiciones",
+        "Bendición sacerdotal"
+      ],
+      "categoria": "Sacramentos y Liturgia"
+    },
+    "ID_TEOLOGIA_LIBERACION": {
+      "termino_canonico": "Teología de la liberación",
+      "variaciones_lexicas": [
+        "Libertatis nuntius",
+        "Libertatis conscientia",
+        "Libertad cristiana y liberación",
+        "Análisis marxista",
+        "Lucha de clases",
+        "Opción por los pobres",
+        "Liberación cristiana",
+        "Marxismo y cristianismo"
+      ],
+      "categoria": "Doctrina Social y Política"
+    },
+    "ID_ETICA_SEXUAL_GENERO": {
+      "termino_canonico": "Teoría de género",
+      "variaciones_lexicas": [
+        "Ideología de género",
+        "Cambio de sexo",
+        "Diferencia sexual",
+        "Identidad sexual",
+        "Ética sexual",
+        "Moral sexual",
+        "Castidad conyugal",
+        "Complementariedad hombre y mujer",
+        "Acto conyugal"
+      ],
+      "categoria": "Doctrina Social y Política"
+    },
+    "ID_ETICA_ECONOMICA": {
+      "termino_canonico": "Justicia conmutativa",
+      "variaciones_lexicas": [
+        "Oeconomicae et pecuniariae quaestiones",
+        "Justicia legal",
+        "Pecado de usura",
+        "Restitución de bienes",
+        "Ética financiera",
+        "Sistema económico y financiero",
+        "Propiedad privada",
+        "Derecho de propiedad",
+        "Usura e interés"
+      ],
+      "categoria": "Doctrina Social y Política"
+    },
+    "ID_ECLESIOLOGIA": {
+      "termino_canonico": "Iglesia universal",
+      "variaciones_lexicas": [
+        "Iglesia de Cristo",
+        "Iglesia católica",
+        "Iglesia romana",
+        "Santa Iglesia",
+        "Cuerpo Místico de Cristo",
+        "Mystici Corporis",
+        "Comunión eclesial",
+        "Subsistit in",
+        "Fuera de la Iglesia no hay salvación",
+        "Extra Ecclesiam nulla salus",
+        "Eclesiología",
+        "Colegialidad episcopal",
+        "Primado de Pedro",
+        "Primado pontificio",
+        "Autoridad eclesiástica",
+        "Derecho canónico",
+        "Código de Derecho Canónico",
+        "Communionis notio"
+      ],
+      "categoria": "Jerarquía y Gobierno Eclesiástico"
     }
   }
 }

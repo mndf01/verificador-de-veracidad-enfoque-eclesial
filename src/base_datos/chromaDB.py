@@ -5,7 +5,16 @@ from importlib.metadata import metadata
 from src.base_datos.embeddings import obtener_funcion_embedding
 from config import obtener_configuraciones, resolver_ruta
 
-condiciones_validas = {"fuente", "tipo_corpus", "id_norma", "contexto_jerarquico", "categoria", "nivel_autoridad", "url_origen"}
+condiciones_validas = {
+    "fuente",
+    "tipo_corpus",
+    "id_norma",
+    "contexto_jerarquico",
+    "categoria",
+    "nivel_autoridad",
+    "url_origen",
+    "es_proposicion_condenada",
+}
 def _get_cliente():
     """
     Crea el cliente persistente con la carpeta configurada
@@ -66,6 +75,9 @@ def _normalizar_item(datos, tipo_corpus, fuente):
         }
         if item.get('url_origen'):
             m['url_origen'] = item['url_origen']
+        # Presente en todos los fragmentos (False por defecto) para poder excluir
+        # proposiciones condenadas de Denzinger a nivel de colección completa.
+        m['es_proposicion_condenada'] = bool(item.get('es_proposicion_condenada', False))
 
         meta.append(m)
 
@@ -180,6 +192,9 @@ def _normalizar_cita(meta) -> str:
     """Cita legible de la norma, derivada de la metadata del chunk.
 
     - CIC y Compendio: no hay documento en el contexto.
+    - Denzinger: cita canónica por numeración Denzinger-Schönmetzer (DS).
+    - Suma Teológica: cita escolástica por parte, cuestión y artículo (`I, q. 2, a. 1`).
+    - Dicasterio para la Doctrina de la Fe (DDF): documento en el 3er segmento del contexto.
     - Vaticano II: el documento es el 3er segmento del contexto; si
       id_norma == 0 la unidad es una sección sin numerar (PROEMIO, ...).
     """
@@ -190,6 +205,18 @@ def _normalizar_cita(meta) -> str:
         return f"CIC, canon {meta['id_norma']}"
     if tipo == "corpus_compendio":
         return f"Compendio, numeral {meta['id_norma']}"
+    if tipo == "corpus_denzinger":
+        id_n = str(meta["id_norma"])
+        if id_n.startswith("Dz "):
+            return f"Denzinger, {id_n}"
+        return f"Denzinger, DS {id_n}"
+    if tipo == "corpus_suma_teologica":
+        return f"Suma Teológica, {meta['id_norma']}"
+    if tipo == "corpus_ddf":
+        documento = segmentos[2] if len(segmentos) >= 3 else meta["fuente"]
+        if meta["id_norma"] == 0:
+            return f"DDF, {documento}, preámbulo"
+        return f"DDF, {documento}, numeral {meta['id_norma']}"
 
     etiquetas = {
         "corpus_constituciones": "Constitución",
@@ -205,10 +232,20 @@ def _normalizar_cita(meta) -> str:
     return f"{etiqueta} {documento} (Concilio Vaticano II), numeral {meta['id_norma']}"
 
 
-def consultar(premisa: str, n_resultados: int = 5, where: dict | None = None) -> list[dict]:
+def consultar(
+    premisa: str,
+    n_resultados: int = 5,
+    where: dict | None = None,
+    incluir_condenadas: bool = False,
+) -> list[dict]:
     """
     Consultar documentos indexados en una colección bajo ciertas condiciones, retornando resultados
     ordenados según la similitud con la premisa dada.
+
+    Por defecto (`incluir_condenadas=False`) excluye las proposiciones condenadas del Denzinger
+    para evitar inversión semántica en el IVR (que un error condenado por la Iglesia sume como
+    respaldo doctrinal positivo). Se pueden consultar explícitamente pasando
+    `incluir_condenadas=True` o `where={"es_proposicion_condenada": True}`.
     """
     settings = obtener_configuraciones()
     coleccion = get_coleccion(coleccion=settings.chroma.coleccion, crear=False)
@@ -246,9 +283,21 @@ def consultar(premisa: str, n_resultados: int = 5, where: dict | None = None) ->
         logging.warning("La coleccion no tiene documentos indexados")
         return []
 
+    # Construir filtro efectivo excluyendo proposiciones condenadas salvo petición explícita
+    where_efectivo = where
+    if not incluir_condenadas:
+        if where is None:
+            where_efectivo = {"es_proposicion_condenada": False}
+        elif "es_proposicion_condenada" not in where:
+            where_efectivo = {"$and": [where, {"es_proposicion_condenada": False}]}
+
     try:
         result = coleccion.query(query_texts=[premisa], n_results=min(n_resultados, count, settings.chroma.max_results),
-                                 where=where, include=["metadatas", "documents", "distances"])
+                                 where=where_efectivo, include=["metadatas", "documents", "distances"])
+        # Respaldo defensivo para colecciones legadas sin el campo booleano en metadatos
+        if not result["ids"][0] and where is None and not incluir_condenadas:
+            result = coleccion.query(query_texts=[premisa], n_results=min(n_resultados, count, settings.chroma.max_results),
+                                     where=None, include=["metadatas", "documents", "distances"])
     except chromadb.errors.ChromaError as e:
         logging.error("Error al consultar la coleccion de ChromaDB: %s", str(e))
         return []
@@ -276,6 +325,7 @@ def consultar(premisa: str, n_resultados: int = 5, where: dict | None = None) ->
             "tipo_corpus": meta["tipo_corpus"],
             "categoria": meta["categoria"],
             "nivel_autoridad": meta["nivel_autoridad"],
+            "es_proposicion_condenada": bool(meta.get("es_proposicion_condenada", False)),
             "url_origen": meta.get("url_origen") or "Sin url registrada",
             "cita": _normalizar_cita(meta)
         })

@@ -9,8 +9,11 @@ from config import obtener_configuraciones, resolver_ruta
 from extractores.scraper_canones_v1 import obtener_corpus_canonico
 from extractores.scraper_compendio_v1 import obtener_corpus_compendio
 from extractores.scraper_constituciones_v1 import obtener_corpus_constituciones
+from extractores.scraper_ddf_v1 import obtener_corpus_ddf
 from extractores.scraper_declaraciones_v1 import obtener_corpus_declaraciones
 from extractores.scraper_decretos_v1 import obtener_corpus_decretos
+from extractores.scraper_denzinger_v1 import obtener_corpus_denzinger
+from extractores.scraper_suma_teologica_v1 import obtener_corpus_suma_teologica
 
 # Importamos el clasificador
 from clasificador_corpus.clasificador_metadatos_v1 import clasificar_archivo
@@ -46,7 +49,10 @@ def ejecutar_pipeline():
         "corpus_compendio_v1.json",
         "corpus_constituciones_v1.json",
         "corpus_declaraciones_v1.json",
-        "corpus_decretos_v1.json"
+        "corpus_decretos_v1.json",
+        "corpus_ddf_v1.json",
+        "corpus_denzinger_v1.json",
+        "corpus_suma_teologica_v1.json",
     ]
 
     # Ejecutamos pasando la ruta de la Zona Bronze
@@ -55,6 +61,9 @@ def ejecutar_pipeline():
     obtener_corpus_constituciones(modo=modo, archivo_backup=archivos_crudos[2])
     obtener_corpus_declaraciones(modo=modo, archivo_backup=archivos_crudos[3])
     obtener_corpus_decretos(modo=modo, archivo_backup=archivos_crudos[4])
+    obtener_corpus_ddf(modo=modo, archivo_backup=archivos_crudos[5])
+    obtener_corpus_denzinger(modo=modo, archivo_backup=archivos_crudos[6])
+    obtener_corpus_suma_teologica(modo=modo, archivo_backup=archivos_crudos[7])
 
 
     # 4. FASE DE TRANSFORMACIÓN (Clasificador de Metadatos)

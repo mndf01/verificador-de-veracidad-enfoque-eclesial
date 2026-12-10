@@ -7,9 +7,9 @@ import re
 # =====================================================================
 # Escala graduada de autoridad canónica (J):
 #   - 1.00 : Código de Derecho Canónico (legislación universal vigente)
-#   - 0.85 : Constituciones del Concilio Vaticano II (marco doctrinal supremo)
-#   - 0.70 : Decretos y Declaraciones del Concilio Vaticano II
-#   - 0.55 : Compendio de la Doctrina Social de la Iglesia (síntesis magisterial)
+#   - 0.85 : Constituciones del Concilio Vaticano II y Denzinger (magisterio solemne/dogmático)
+#   - 0.70 : Decretos/Declaraciones Vaticano II y Dicasterio para la Doctrina de la Fe (DDF)
+#   - 0.55 : Compendio DSI y Suma Teológica de Santo Tomás (síntesis magisterial/teológica)
 #   - 0.33 : Normativa Externa / Particular (carga dinámica por sesión)
 
 REGLAS_ETL = {
@@ -56,6 +56,102 @@ REGLAS_ETL = {
         },
         "categoria_default": "Derechos y Obligaciones de los Fieles (Laicado)",
         "autoridad_default": 0.70
+    },
+    "DENZINGER": {
+        "condicion_fuente": "Denzinger",
+        "autoridad_default": 0.85,
+        "categoria_default": "Teología Dogmática y Moral",
+        "mapeo_tematico": [
+            {
+                "categoria": "Sacramentos y Liturgia",
+                "patron": r"\b(?:sacrament\w*|bautism\w*|eucarist\w*|misa|matrimoni\w*|ordenaci[óo]n|penitencia|confirmaci[óo]n|unci[óo]n|liturgi\w*|culto)\b"
+            },
+            {
+                "categoria": "Derecho Penal Eclesiástico",
+                "patron": r"\b(?:excomuni[óo]n|censura\w*|delito\w*|pena\s+can[óo]nica|penal)\b"
+            },
+            {
+                "categoria": "Relaciones Internacionales y Ecumenismo",
+                "patron": r"\b(?:ecumen\w*|cisma\w*|herej\w*|oriental\w*|interreligios\w*|libertad\s+religiosa)\b"
+            },
+            {
+                "categoria": "Doctrina Social y Política",
+                "patron": r"\b(?:doctrina\s+social|comunism\w*|socialism\w*|propiedad|estado\s+civil|sociedad\s+civil|pol[íi]tic\w*|trabajo|guerra)\b"
+            },
+            {
+                "categoria": "Jerarquía y Gobierno Eclesiástico",
+                "patron": r"\b(?:primado|infalibilidad|romano\s+pont[íi]fice|obispo\w*|episcop\w*|jerarqu\w*|magisterio|sacerdoci\w*)\b"
+            }
+        ]
+    },
+    "DDF": {
+        "condicion_fuente": "Dicasterio para la Doctrina de la Fe",
+        "autoridad_default": 0.70,
+        "categoria_default": "Teología Dogmática y Moral",
+        # Actos particulares/administrativos o explicativos (comunicados de prensa, prefacios,
+        # conferencias de presentación y cartas a un obispo individual sobre fenómenos locales)
+        # reciben autoridad 0.55; el magisterio doctrinal universal del DDF conserva 0.70.
+        "reglas_autoridad": [
+            {
+                "autoridad": 0.55,
+                "patron": (
+                    r"\b(?:comunicado|nota\s+de\s+prensa|conferencia\s+de\s+presentaci[óo]n|"
+                    r"presentaci[óo]n\s+de\s+la|prefacio|folio\s+para\s+la\s+audiencia|"
+                    r"extracto\s+del\s+discurso|comentario\s+del\s+responsum|"
+                    r"carta\s+al\s+(?:obispo|arzobispo)\s+de|carta\s+a\s+s\.e\.\s+mons\.|"
+                    r"carta\s+del\s+dicasterio\s+para\s+la\s+doctrina\s+de\s+la\s+fe\s+al\s+obispo)\b"
+                )
+            }
+        ],
+        "mapeo_tematico": [
+            {
+                "categoria": "Derecho Penal Eclesiástico",
+                "patron": r"\b(?:excomuni[óo]n|delitos?\s+(?:m[áa]s\s+graves|reservados)|graviora\s+delicta|abusos?|penal|cisma|sancion\w*)\b"
+            },
+            {
+                "categoria": "Sacramentos y Liturgia",
+                "patron": r"\b(?:sacrament\w*|bautism\w*|eucarist\w*|misa|matrimoni\w*|monogamia|ordenaci[óo]n|penitencia|bendicion\w*|liturgi\w*|culto|cremaci[óo]n)\b"
+            },
+            {
+                "categoria": "Relaciones Internacionales y Ecumenismo",
+                "patron": r"\b(?:ecumen\w*|interreligios\w*|nostra\s+aetate|di[áa]logo|religiones|unicidad|iglesias\s+orientales)\b"
+            },
+            {
+                "categoria": "Doctrina Social y Política",
+                "patron": r"\b(?:dignidad\s+humana|dignitas|bio[ée]tica|aborto|eutanasia|pol[íi]tic\w*|liberaci[óo]n|social\w*|vida\s+humana)\b"
+            },
+            {
+                "categoria": "Derechos y Obligaciones de los Fieles (Laicado)",
+                "patron": r"\b(?:laic\w*|fieles|mujer\w*|familia|vocaci[óo]n\s+eclesial)\b"
+            },
+            {
+                "categoria": "Jerarquía y Gobierno Eclesiástico",
+                "patron": r"\b(?:obispo\w*|episcop\w*|primado|sacerdoci\w*|pont[íi]fic\w*|magisterio|colegialidad|consagracion\w*\s+episcopal\w*)\b"
+            }
+        ]
+    },
+    "SUMA_TEOLOGICA": {
+        "condicion_fuente": "Suma Teológica",
+        "autoridad_default": 0.55,
+        "categoria_default": "Teología Dogmática y Moral",
+        "mapeo_tematico": [
+            {
+                "categoria": "Sacramentos y Liturgia",
+                "patron": r"\b(?:sacrament\w*|bautism\w*|confirmaci[óo]n|eucarist\w*|penitencia|unci[óo]n|extremaunci[óo]n|orden\s+sagrado|matrimoni\w*|liturgi\w*|culto|religi[óo]n|sacrificio|adoraci[óo]n)\b"
+            },
+            {
+                "categoria": "Doctrina Social y Política",
+                "patron": r"\b(?:justicia|ley\s+(?:humana|natural|en\s+general)|propiedad|guerra|bien\s+com[úu]n|derecho|restituci[óo]n|usura)\b"
+            },
+            {
+                "categoria": "Derechos y Obligaciones de los Fieles (Laicado)",
+                "patron": r"\b(?:estados?\s+de\s+vida|vida\s+activa|vida\s+contemplativa|laic\w*)\b"
+            },
+            {
+                "categoria": "Jerarquía y Gobierno Eclesiástico",
+                "patron": r"\b(?:episcopado|obispo\w*|estado\s+de\s+perfecci[óo]n|jerarqu\w*|prelado\w*)\b"
+            }
+        ]
     }
 }
 
@@ -110,6 +206,16 @@ def clasificar_archivo(archivo_entrada, archivo_salida):
                     autoridad_asignada = meta["autoridad"]
                     break
 
+        elif "mapeo_tematico" in reglas_activas:
+            for regla_tema in reglas_activas["mapeo_tematico"]:
+                if re.search(regla_tema["patron"], contexto, re.IGNORECASE):
+                    categoria_asignada = regla_tema["categoria"]
+                    break
+            for regla_aut in reglas_activas.get("reglas_autoridad", []):
+                if re.search(regla_aut["patron"], contexto, re.IGNORECASE):
+                    autoridad_asignada = regla_aut["autoridad"]
+                    break
+
         item["categoria"] = categoria_asignada
         item["nivel_autoridad"] = autoridad_asignada
 
@@ -135,7 +241,10 @@ if __name__ == '__main__':
         ("corpus_derecho_canonico_v1.json", "corpus_derecho_canonico_clasificado.json"),
         ("corpus_constituciones_v1.json", "corpus_constituciones_clasificado.json"),
         ("corpus_declaraciones_v1.json", "corpus_declaraciones_clasificado.json"),
-        ("corpus_decretos_v1.json", "corpus_decretos_clasificado.json")
+        ("corpus_decretos_v1.json", "corpus_decretos_clasificado.json"),
+        ("corpus_ddf_v1.json", "corpus_ddf_clasificado.json"),
+        ("corpus_denzinger_v1.json", "corpus_denzinger_clasificado.json"),
+        ("corpus_suma_teologica_v1.json", "corpus_suma_teologica_clasificado.json"),
     ]
     
     print("=== INICIANDO MOTOR DE CLASIFICACIÓN Y METADATOS ===")

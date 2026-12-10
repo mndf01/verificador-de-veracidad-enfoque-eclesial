@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Panel — Verificador de Veracidad</title>
+<style>
+  :root { --azul:#1e5aa8; --verde:#2e7d32; --ambar:#e08a00; --rojo:#b91c1c; --gris:#6b7280; --fondo:#f1f5f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fondo); color:#111827; }
+  header { background:var(--azul); color:#fff; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:17px; font-weight:600; }
+  header .usuario { font-size:13px; opacity:.9; display:flex; gap:12px; align-items:center; }
+  main { max-width:1080px; margin:0 auto; padding:20px; }
+  nav { display:flex; gap:8px; margin-bottom:18px; }
+  nav button { padding:8px 14px; border:none; border-radius:8px; background:#e2e8f0; cursor:pointer; font:inherit; font-weight:500; }
+  nav button.activo { background:var(--azul); color:#fff; }
+  .tarjeta { background:#fff; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); margin-bottom:18px; }
+  .tarjeta h2 { margin:0 0 14px; font-size:15px; color:#374151; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .metrica { background:#f8fafc; border-radius:10px; padding:14px; }
+  .metrica .valor { font-size:26px; font-weight:700; color:var(--azul); }
+  .metrica .etiqueta { font-size:12px; color:var(--gris); margin-top:2px; }
+  label { display:block; font-size:12px; color:var(--gris); margin:10px 0 4px; }
+  input, select { width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; }
+  input[type=file] { padding:6px; }
+  button.primario { margin-top:14px; padding:9px 16px; border:none; border-radius:8px; background:var(--azul); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  button.peligro { background:#fee2e2; color:var(--rojo); border:none; border-radius:6px; padding:4px 10px; cursor:pointer; font:inherit; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid #e5e7eb; }
+  th { color:var(--gris); font-weight:600; font-size:12px; }
+  .barras { display:flex; align-items:flex-end; gap:3px; height:90px; margin-top:10px; }
+  .barras div { flex:1; background:var(--azul); border-radius:3px 3px 0 0; min-height:2px; }
+  .aviso { padding:10px; border-radius:8px; font-size:13px; margin-top:12px; }
+  .aviso.error { background:#fee2e2; color:var(--rojo); }
+  .aviso.ok { background:#dcfce7; color:var(--verde); }
+  .oculto { display:none !important; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+  .chip.ok { background:#dcfce7; color:var(--verde); }
+  .chip.error { background:#fee2e2; color:var(--rojo); }
+  .interruptor { display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .interruptor input { width:auto; }
+  .dos-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:760px){ .dos-col { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Verificador de Veracidad — Panel</h1>
+  <div class="usuario oculto" id="barraUsuario">
+    <span id="nombreUsuario"></span>
+    <button class="peligro" id="btnSalir">Salir</button>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <section id="vistaLogin" class="tarjeta" style="max-width:420px;margin:40px auto;">
+    <h2>Acceso de administración</h2>
+    <label for="usuario">Usuario</label>
+    <input id="usuario" autocomplete="username" />
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" autocomplete="current-password" />
+    <button class="primario" id="btnLogin">Entrar</button>
+    <div id="avisoLogin" class="aviso oculto"></div>
+    <p style="font-size:12px;color:#6b7280;margin-top:16px">
+      Si es la primera vez, <a href="#" id="linkRegistro">crea el primer administrador</a>.
+    </p>
+  </section>
+
+  <!-- APP -->
+  <section id="vistaApp" class="oculto">
+    <nav>
+      <button data-vista="resumen" class="activo">Resumen</button>
+      <button data-vista="documentos">Documentos</button>
+      <button data-vista="config">Configuración</button>
+    </nav>
+
+    <!-- RESUMEN -->
+    <div id="pantallaResumen">
+      <div class="tarjeta">
+        <h2>Estadísticas de uso</h2>
+        <div class="grid" id="metricas"></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Evaluaciones por día (últimos 30 días)</h2>
+        <div class="barras" id="barras"></div>
+      </div>
+      <div class="tarjeta dos-col">
+        <div>
+          <h2>Distribución de veredictos</h2>
+          <table id="tablaVeredictos"><tbody></tbody></table>
+        </div>
+        <div>
+          <h2>Últimas evaluaciones</h2>
+          <table id="tablaUltimas">
+            <thead><tr><th>Hora</th><th>Veredicto</th><th>Fuente</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTOS -->
+    <div id="pantallaDocumentos" class="oculto">
+      <div class="tarjeta dos-col">
+        <div>
+          <h2>Subir PDF (con texto)</h2>
+          <label>Archivo</label>
+          <input type="file" id="pdfArchivo" accept="application/pdf" />
+          <label>Nivel de autoridad</label>
+          <select id="pdfNivel"></select>
+          <label>Categoría (opcional)</label>
+          <input id="pdfCategoria" placeholder="Normativa Externa (carga dinámica)" />
+          <button class="primario" id="btnSubirPdf">Subir PDF</button>
+        </div>
+        <div>
+          <h2>Agregar página web / índice</h2>
+          <label>URL</label>
+          <input id="urlEntrada" placeholder="https://..." />
+          <label>Modo</label>
+          <select id="urlModo">
+            <option value="url">Una página</option>
+            <option value="crawl">Índice con enlaces (crawl acotado)</option>
+          </select>
+          <label>Nivel de autoridad</label>
+          <select id="urlNivel"></select>
+          <label>Categoría (opcional)</label>
+          <input id="urlCategoria" />
+          <button class="primario" id="btnAgregarUrl">Agregar</button>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <h2>Documentos en el corpus administrado</h2>
+        <div id="avisoDocs" class="aviso oculto"></div>
+        <table id="tablaDocs">
+          <thead><tr><th>#</th><th>Nombre</th><th>Tipo</th><th>Nivel</th><th>Frags.</th><th>Estado</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div id="pantallaConfig" class="oculto">
+      <div class="tarjeta">
+        <h2>Motor de decisión</h2>
+        <p style="font-size:13px;color:#6b7280">
+          El veredicto combina el modelo de Machine Learning (Random Forest) con JEV.
+          Apagar JEV deja solo el ML, sin reiniciar el servicio.
+        </p>
+        <div class="interruptor">
+          <input type="checkbox" id="toggleJev" />
+          <label for="toggleJev" style="margin:0">JEV activo</label>
+        </div>
+        <button class="primario" id="btnGuardarConfig">Guardar</button>
+        <div id="avisoConfig" class="aviso oculto"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const NIVELES = [
+  [1.0, "1.00 — Universal (CIC)"],
+  [0.85, "0.85 — Constitución (Vaticano II)"],
+  [0.70, "0.70 — Decreto / Declaración"],
+  [0.66, "0.66 — Nacional"],
+  [0.55, "0.55 — Compendio DSI"],
+  [0.33, "0.33 — Norma local / externa"],
+];
+let token = localStorage.getItem("vv_token") || "";
+
+const $ = (id) => document.getElementById(id);
+
+function aviso(el, texto, tipo) {
+  el.textContent = texto;
+  el.className = "aviso " + (tipo || "ok");
+}
+
+async function api(ruta, opciones = {}) {
+  const headers = opciones.headers || {};
+  if (token) headers["Authorization"] = "Bearer " + token;
+  if (!(opciones.body instanceof FormData)) headers["Content-Type"] = "application/json";
+  const resp = await fetch(ruta, { ...opciones, headers });
+  const datos = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(datos.detail || ("HTTP " + resp.status));
+  }
+  return datos;
+}
+
+// ---------- login ----------
+$("btnLogin").onclick = async () => {
+  try {
+    const d = await api("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ usuario: $("usuario").value, password: $("password").value }),
+    });
+    token = d.token;
+    localStorage.setItem("vv_token", token);
+    entrar(d.usuario);
+  } catch (e) {
+    aviso($("avisoLogin"), e.message, "error");
+    $("avisoLogin").classList.remove("oculto");
+  }
+};
+
+$("linkRegistro").onclick = async (ev) => {
+  ev.preventDefault();
+  const usuario = prompt("Usuario del nuevo administrador:");
+  if (!usuario) return;
+  const password = prompt("Contraseña (mínimo 10 caracteres):");
+  if (!password) return;
+  try {
+    await api("/auth/register", { method: "POST", body: JSON.stringify({ usuario, password }) });
+    alert("Administrador creado. Ya puedes entrar.");
+  } catch (e) {
+    alert("No se pudo crear: " + e.message);
+  }
+};
+
+$("btnSalir").onclick = async () => {
+  try { await api("/auth/logout", { method: "POST", body: "{}" }); } catch (_) {}
+  token = "";
+  localStorage.removeItem("vv_token");
+  location.reload();
+};
+
+function entrar(usuario) {
+  $("vistaLogin").classList.add("oculto");
+  $("vistaApp").classList.remove("oculto");
+  $("barraUsuario").classList.remove("oculto");
+  $("nombreUsuario").textContent = "Admin: " + (usuario?.usuario || "");
+  cargarResumen();
+  cargarDocs();
+  cargarConfig();
+}
+
+// ---------- navegación ----------
+document.querySelectorAll("nav button").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll("nav button").forEach((x) => x.classList.remove("activo"));
+    b.classList.add("activo");
+    ["resumen", "documentos", "config"].forEach((v) => {
+      $("pantalla" + v.charAt(0).toUpperCase() + v.slice(1)).classList.add("oculto");
+    });
+    $("pantalla" + b.dataset.vista.charAt(0).toUpperCase() + b.dataset.vista.slice(1)).classList.remove("oculto");
+  };
+});
+
+// ---------- resumen ----------
+async function cargarResumen() {
+  try {
+    const d = await api("/admin/telemetria");
+    const e = d.estadisticas;
+    $("metricas").innerHTML = [
+      ["Evaluaciones totales", e.total_evaluaciones],
+      ["Últimos " + e.periodo_dias + " días", e.evaluaciones_periodo],
+      ["Tasa de error", (e.tasa_error * 100).toFixed(1) + "%"],
+      ["Duración media", e.duracion_media_ms + " ms"],
+      ["Documentos admin", e.documentos_admin],
+      ["Fragmentos admin", e.fragmentos_admin],
+    ].map(([et, v]) => `<div class="metrica"><div class="valor">${v}</div><div class="etiqueta">${et}</div></div>`).join("");
+
+    const max = Math.max(1, ...e.serie_diaria.map((x) => x.n));
+    $("barras").innerHTML = e.serie_diaria.length
+      ? e.serie_diaria.map((x) => `<div title="${x.fecha}: ${x.n}" style="height:${(x.n / max) * 100}%"></div>`).join("")
+      : '<p style="font-size:13px;color:#6b7280">Sin datos todavía.</p>';
+
+    $("tablaVeredictos").querySelector("tbody").innerHTML = e.por_veredicto.length
+      ? e.por_veredicto.map((x) => `<tr><td>${x.veredicto}</td><td style="text-align:right">${x.n}</td></tr>`).join("")
+      : '<tr><td colspan="2" style="color:#6b7280">Sin datos.</td></tr>';
+
+    $("tablaUltimas").querySelector("tbody").innerHTML = d.ultimas.length
+      ? d.ultimas.map((u) => `<tr><td>${(u.ts || "").slice(11, 19)}</td><td>${u.veredicto || "—"}</td><td>${u.fuente}</td></tr>`).join("")
+      : '<tr><td colspan="3" style="color:#6b7280">Sin datos.</td></tr>';
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+// ---------- documentos ----------
+function llenarNiveles() {
+  const opciones = NIVELES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  $("pdfNivel").innerHTML = opciones;
+  $("urlNivel").innerHTML = opciones;
+}
+
+async function cargarDocs() {
+  try {
+    const d = await api("/admin/documentos");
+    const tb = $("tablaDocs").querySelector("tbody");
+    tb.innerHTML = d.documentos.length
+      ? d.documentos.map((doc) => `
+        <tr>
+          <td>${doc.id}</td>
+          <td>${(doc.nombre || "").slice(0, 60)}</td>
+          <td>${doc.tipo}</td>
+          <td>${Number(doc.nivel_autoridad).toFixed(2)}</td>
+          <td>${doc.fragmentos}</td>
+          <td><span class="chip ${doc.estado}">${doc.estado}</span></td>
+          <td><button class="peligro" data-id="${doc.id}">Eliminar</button></td>
+        </tr>`).join("")
+      : '<tr><td colspan="7" style="color:#6b7280">Todavía no hay documentos.</td></tr>';
+
+    tb.querySelectorAll("button[data-id]").forEach((b) => {
+      b.onclick = async () => {
+        if (!confirm("¿Eliminar este documento del corpus administrado?")) return;
+        try {
+          await api("/admin/documentos/" + b.dataset.id, { method: "DELETE" });
+          aviso($("avisoDocs"), "Documento eliminado.", "ok");
+          $("avisoDocs").classList.remove("oculto");
+          cargarDocs();
+        } catch (e) {
+          aviso($("avisoDocs"), e.message, "error");
+          $("avisoDocs").classList.remove("oculto");
+        }
+      };
+    });
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+$("btnSubirPdf").onclick = async () => {
+  const archivo = $("pdfArchivo").files[0];
+  if (!archivo) { aviso($("avisoDocs"), "Selecciona un PDF.", "error"); $("avisoDocs").classList.remove("oculto"); return; }
+  const fd = new FormData();
+  fd.append("archivo", archivo);
+  fd.append("nivel_autoridad", $("pdfNivel").value);
+  fd.append("categoria", $("pdfCategoria").value);
+  try {
+    const d = await api("/admin/documentos/pdf", { method: "POST", body: fd });
+    aviso($("avisoDocs"), d.ok ? "PDF agregado (" + d.documento.fragmentos + " fragmentos)." : ("Error: " + d.documento.detalle), d.ok ? "ok" : "error");
+    $("avisoDocs").classList.remove("oculto");
+    cargarDocs();
+  } catch (e) {
+    aviso($("avisoDocs"), e.message, "error");
+    $("avisoDocs").classList.remove("oculto");
+  }
+};
+
+$("btnAgregarUrl").onclick = async () => {
+  try {
+    const d = await api("/admin/documentos/url", {
+      method: "POST",
+      body: JSON.stringify({
+        url: $("urlEntrada").value,
+        modo: $("urlModo").value,
+        nivel_autoridad: parseFloat($("urlNivel").value),
+        categoria: $("urlCategoria").value || null,
+      }),
+    });
+    aviso($("avisoDocs"), d.ok ? "Se agregaron " + d.documentos.length + " documento(s)." : "Algunos documentos fallaron.", d.ok ? "ok" : "error");
+    $("avisoDocs").classList.remove("oculto");
+    cargarDocs();
+  } catch (e) {
+    aviso($("avisoDocs"), e.message, "error");
+    $("avisoDocs").classList.remove("oculto");
+  }
+};
+
+// ---------- config ----------
+async function cargarConfig() {
+  try {
+    const d = await api("/admin/config");
+    $("toggleJev").checked = d.config.jev_habilitado !== false;
+  } catch (e) { console.warn(e); }
+}
+
+$("btnGuardarConfig").onclick = async () => {
+  try {
+    await api("/admin/config", {
+      method: "POST",
+      body: JSON.stringify({ jev_habilitado: $("toggleJev").checked }),
+    });
+    aviso($("avisoConfig"), "Configuración guardada.", "ok");
+    $("avisoConfig").classList.remove("oculto");
+  } catch (e) {
+    aviso($("avisoConfig"), e.message, "error");
+    $("avisoConfig").classList.remove("oculto");
+  }
+};
+
+// ---------- arranque ----------
+llenarNiveles();
+if (token) {
+  api("/auth/me").then((d) => entrar(d.usuario)).catch(() => {
+    token = ""; localStorage.removeItem("vv_token");
+  });
+}
+</script>
+</body>
+</html>

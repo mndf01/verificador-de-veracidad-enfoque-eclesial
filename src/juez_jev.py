@@ -58,11 +58,25 @@ def _api_key() -> str:
 
 
 def _habilitado(config=None) -> bool:
-    """Jev está activo solo si `[jev].habilitado` es True y hay API key."""
+    """Jev está activo si el toggle (runtime o config.toml) está ON y hay API key.
+
+    El panel admin puede encender/apagar JEV en caliente (guardado en SQLite).
+    Ese override solo se consulta cuando `config` es None (uso normal); si se pasa
+    un `config` explícito (pruebas), se respeta ese valor.
+    """
     if config is None:
         from config import obtener_configuraciones
         config = obtener_configuraciones().jev
-    return bool(getattr(config, "habilitado", True)) and bool(_api_key())
+        override = None
+        try:
+            from src.admin.config_runtime import jev_activo
+            override = jev_activo()
+        except Exception:
+            override = None
+        habilitado_cfg = override if override is not None else bool(getattr(config, "habilitado", True))
+    else:
+        habilitado_cfg = bool(getattr(config, "habilitado", True))
+    return habilitado_cfg and bool(_api_key())
 
 
 def _endpoint(config=None) -> str:

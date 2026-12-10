@@ -280,7 +280,25 @@ def consultar(premisa: str, n_resultados: int = 5, where: dict | None = None) ->
             "cita": _normalizar_cita(meta)
         })
 
-    return contratos
+    return _mezclar_corpus_admin(premisa, n_resultados, contratos)
+
+
+def _mezclar_corpus_admin(premisa: str, n_resultados: int, base: list[dict]) -> list[dict]:
+    """Añade al ranking los fragmentos del corpus admin (si existe).
+
+    El corpus base (`corpus_canonico`, la tesis) nunca se modifica: esto solo LEE
+    la colección `corpus_admin` y mezcla sus resultados por similitud. Si la
+    colección no existe o está vacía, devuelve `base` sin cambios.
+    """
+    try:
+        from src.admin.corpus_admin import consultar as consultar_admin
+        extra = consultar_admin(premisa, n_resultados)
+    except Exception:
+        return base
+    if not extra:
+        return base
+    combinados = sorted(base + extra, key=lambda r: r.get("similitud", 0.0), reverse=True)
+    return combinados[:n_resultados]
 
 
 if __name__ == "__main__":

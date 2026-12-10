@@ -1,0 +1,27 @@
+# Despliegue del verificador (API + panel admin) en un servidor.
+#
+#   cp .env.example .env      # y edita las variables
+#   docker compose up -d --build
+#
+# Los datos (ChromaDB, SQLite del panel, PDFs, caché de modelos) viven en el
+# volumen `datos`, así que recrear el contenedor no los pierde.
+
+services:
+  verificador:
+    build: .
+    container_name: verificador
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - datos:/app/data
+    # Límites razonables para un servidor compartido.
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+
+volumes:
+  datos:

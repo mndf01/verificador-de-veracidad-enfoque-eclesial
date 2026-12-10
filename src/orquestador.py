@@ -362,9 +362,9 @@ def evaluar_noticia(
     resultado.probabilidad = pred.get("probabilidad")
     resultado.probabilidades = pred.get("probabilidades", {})
 
-    # 6. Arbitro Jev (opcional): calibra el veredicto del RF y detecta si la
-    #    premisa pertenece al corpus. Si Jev no está disponible, se conserva el
-    #    veredicto del RF sin cambios (no rompe el flujo).
+    # 6. Ensamble ML + JEV: combina la distribución del Random Forest con la de
+    #    Jev (promedio ponderado) para el veredicto más preciso. Si Jev no está
+    #    disponible, se conserva el veredicto del RF.
     try:
         if juez_jev is None:
             from src.juez_jev import arbitrar as juez_jev
@@ -373,12 +373,17 @@ def evaluar_noticia(
             resultado.veredicto,
             resultado.probabilidad,
             informe.get("evidencias", []),
+            probabilidades_rf=resultado.probabilidades,
         )
         resultado.veredicto = arbitraje.get("veredicto", resultado.veredicto)
         resultado.probabilidad = arbitraje.get("confianza", resultado.probabilidad)
+        if arbitraje.get("probabilidades"):
+            resultado.probabilidades = arbitraje["probabilidades"]
         resultado.jev = arbitraje.get("jev") if isinstance(arbitraje.get("jev"), dict) else arbitraje
         if arbitraje.get("motivo"):
             resultado.informe_ivr["jev_motivo"] = arbitraje["motivo"]
+        if arbitraje.get("contribucion"):
+            resultado.informe_ivr["jev_contribucion"] = arbitraje["contribucion"]
     except Exception as e:
         # Jev es optativo: si falla, el veredicto del RF queda como está.
         resultado.informe_ivr["jev_motivo"] = f"Jev no pudo arbitrar ({type(e).__name__})."

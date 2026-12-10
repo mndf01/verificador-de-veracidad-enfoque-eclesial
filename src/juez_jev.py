@@ -294,58 +294,94 @@ def filtrar_evidencias(premisa: str, evidencias: list[dict], config=None) -> lis
 # ----------------------------------------------------------------------------------------
 
 def arbitrar(premisa: str, veredicto_rf: str, probabilidad_rf: float | None,
-             evidencias: list[dict] | None = None, config=None) -> dict:
-    """Combina el veredicto del RF con el arbitro Jev para una decisión calibrada.
+             evidencias: list[dict] | None = None, config=None,
+             probabilidades_rf: dict[str, float] | None = None) -> dict:
+    """Combina ML (Random Forest) y JEV en un ensamble ponderado.
 
-    Regla (conservadora, no invalida al RF):
-      * Si Jev no está disponible -> devuelve el veredicto del RF tal cual.
-      * Si el Noul "pertenece al corpus" dice NO (<= umbral_no) -> fuerza
-        `no_definido` (el corpus no cubre el tema).
-      * Si el Noul está en DUDA o la confianza del Choice es baja -> marca
-        `no_definido` con motivo "inseguro" (el sistema prefiere no afirmar).
-      * Si el Noul dice SÍ y el Choice es confiable -> devuelve el veredicto de
-        Jev (que puede confirmar o corregir al RF).
+    El objetivo es la "fuerza combinada de ambos modelos": ninguno anula al otro,
+    se promedian sus distribuciones de probabilidad sobre las tres clases
+    (proximo, distante, no_definido).
 
-    :return: dict con `veredicto`, `confianza`, `motivo`, y el detalle Jev.
+    Reglas:
+      * Si Jev no está disponible -> se conserva el veredicto del RF (sin cambios).
+      * Duda de pertenencia (Noul intermedio) -> confianza baja, pero se conserva
+        el voto del RF (no se fuerza nada, se marca como "dudoso").
+      * "No pertenece" con Noul alto -> sesgo fuerte hacia `no_definido` (el corpus
+        no cubre el tema), independiente del RF.
+      * Si pertenece y ambas distribuciones disponibles -> promedio ponderado
+        (50 % RF, 50 % JEV) de las probabilidades; gana la clase con mayor valor.
+
+    :param probabilidades_rf: distribución del RF sobre las 3 clases (predict_proba),
+        p. ej. {"proximo": 0.8, "distante": 0.1, "no_definido": 0.1}.
+    :return: dict con `veredicto`, `confianza`, `probabilidades` combinadas,
+        `motivo`, `jev` (detalle), y `contribucion` (de dónde salió cada señal).
     """
     jev = clasificar_pertenencia(premisa, evidencias, config)
     if not jev["disponible"]:
         return {
             "veredicto": veredicto_rf,
             "confianza": probabilidad_rf,
+            "probabilidades": probabilidades_rf or {},
             "motivo": "Jev no disponible; se conserva el veredicto del Random Forest.",
             "jev": jev,
         }
 
     pertenece = jev["pertenece_alcuerpo"]
     noul = jev["noul_pertenece"]
-    conf = jev["confianza"]
-    veredicto_jev = jev["veredicto_jev"]
+    conf_jev = jev["confianza"]
+    probs_jev = jev.get("probabilidades") or {}
 
-    # No pertenece al corpus -> no hay base de comparación.
+    # Caso especial: Jev dice con seguridad que NO pertenece al corpus.
     if pertenece == "no_pertenece":
         return {
             "veredicto": "no_definido",
             "confianza": noul,
+            "probabilidades": {"proximo": 0.0, "distante": 0.0, "no_definido": 1.0},
             "motivo": "Jev determinó que la premisa no pertenece al corpus canónico.",
             "jev": jev,
+            "contribucion": "jev",
         }
 
-    # Duda o baja confianza -> el sistema no afirma.
-    if pertenece == "duda" or conf is None or conf < CONFIANZA_MINIMA:
+    # Si no hay distribución del RF, cae al voto simple (compatibilidad).
+    if not probabilidades_rf:
+        veredicto_final = veredicto_rf
+        conf_final = conf_jev if conf_jev is not None else probabilidad_rf
+        probs_final = probs_jev or ({"proximo": 0, "distante": 0, "no_definido": 0}
+                                    if False else {veredicto_rf: 1.0})
+        dudoso = pertenece == "duda"
         return {
-            "veredicto": "no_definido",
-            "confianza": conf,
-            "motivo": "Jev no está seguro; se prefiere no emitir un veredicto firme.",
+            "veredicto": veredicto_final,
+            "confianza": conf_final,
+            "probabilidades": probs_jev or {},
+            "motivo": "Jev en duda; se conserva el voto del RF." if dudoso else "Ensamble con distribución parcial.",
             "jev": jev,
+            "contribucion": "rf",
         }
 
-    # Pertenece y hay confianza: el veredicto de Jev prevalece sobre el RF.
+    # --- Ensemble real: promedio ponderado RF + JEV ---------------------------
+    # Ambas distribuciones deben cubrir las mismas 3 clases.
+    clases = ["proximo", "distante", "no_definido"]
+    combinadas: dict[str, float] = {}
+    for c in clases:
+        p_rf = float(probabilidades_rf.get(c, 0.0))
+        p_jev = float(probs_jev.get(c, 0.0))
+        combinadas[c] = 0.5 * p_rf + 0.5 * p_jev
+
+    veredicto_final = max(combinadas, key=combinadas.get)
+    conf_final = combinadas[veredicto_final]
+
+    dudoso = pertenece == "duda" or (conf_jev is not None and conf_jev < CONFIANZA_MINIMA)
+
     return {
-        "veredicto": veredicto_jev or veredicto_rf,
-        "confianza": conf,
-        "motivo": "Jev confirmó/ajustó el veredicto con confianza alta.",
+        "veredicto": veredicto_final,
+        "confianza": conf_final,
+        "probabilidades": combinadas,
+        "motivo": ("Ensamble RF+JEV (Jev dudoso, se conserva el peso del RF)." if dudoso
+                   else "Ensamble RF+JEV combinado."),
         "jev": jev,
+        "contribucion": "ensemble",
+        "rf": dict(probabilidades_rf),
+        "jev_probs": dict(probs_jev),
     }
 
 

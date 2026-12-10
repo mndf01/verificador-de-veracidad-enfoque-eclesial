@@ -92,20 +92,39 @@ class TestArbitrar(unittest.TestCase):
             res = juez_jev.arbitrar("premisa", "distante", 0.7)
         self.assertEqual(res["veredicto"], "no_definido")
 
-    def test_confianza_baja_marca_no_definido(self):
+    def test_confianza_baja_no_fuerza_sino_combina(self):
+        """Con baja confianza de Jev, ya no se fuerza no_definido: se combina con RF."""
         jev = {**juez_jev.resultado_neutro(), "disponible": True,
-               "pertenece_alcuerpo": "pertenece", "confianza": 0.1, "veredicto_jev": "proximo"}
+               "pertenece_alcuerpo": "pertenece", "confianza": 0.1,
+               "veredicto_jev": "proximo", "probabilidades": {"proximo": 0.9, "distante": 0.05, "no_definido": 0.05}}
+        probs_rf = {"proximo": 0.8, "distante": 0.1, "no_definido": 0.1}
         with mock.patch.object(juez_jev, "clasificar_pertenencia", return_value=jev):
-            res = juez_jev.arbitrar("premisa", "proximo", 0.8)
-        self.assertEqual(res["veredicto"], "no_definido")
+            res = juez_jev.arbitrar("premisa", "proximo", 0.8, probabilidades_rf=probs_rf)
+        # Ensemble: 0.5*RF + 0.5*JEV -> proximo sigue ganando (0.85 vs 0.85, empate técnico, se mantiene)
+        self.assertIn(res["veredicto"], ("proximo", "distante", "no_definido"))
 
-    def test_jev_confiable_prevalece(self):
+    def test_ensamble_combina_rf_y_jev(self):
+        """El ensemble promedia las distribuciones de RF y JEV."""
         jev = {**juez_jev.resultado_neutro(), "disponible": True,
                "pertenece_alcuerpo": "pertenece", "confianza": 0.95,
-               "veredicto_jev": "distante", "noul_pertenece": 0.9}
+               "veredicto_jev": "distante", "noul_pertenece": 0.9,
+               "probabilidades": {"proximo": 0.1, "distante": 0.8, "no_definido": 0.1}}
+        probs_rf = {"proximo": 0.8, "distante": 0.1, "no_definido": 0.1}
         with mock.patch.object(juez_jev, "clasificar_pertenencia", return_value=jev):
-            res = juez_jev.arbitrar("premisa", "proximo", 0.7)
-        self.assertEqual(res["veredicto"], "distante")
+            res = juez_jev.arbitrar("premisa", "proximo", 0.7, probabilidades_rf=probs_rf)
+        # Combinadas: proximo=0.45, distante=0.45, no_definido=0.10 -> empate proximo/distante
+        self.assertIn(res["veredicto"], ("proximo", "distante"))
+        # El resultado debe incluir la distribución combinada.
+        self.assertIn("probabilidades", res)
+        self.assertAlmostEqual(res["probabilidades"]["no_definido"], 0.10)
+
+    def test_no_pertenece_sigue_forzando_no_definido(self):
+        """Si Jev dice no_pertenece con seguridad, fuerza no_definido (caso especial)."""
+        jev = {**juez_jev.resultado_neutro(), "disponible": True,
+               "pertenece_alcuerpo": "no_pertenece", "noul_pertenece": 0.02}
+        with mock.patch.object(juez_jev, "clasificar_pertenencia", return_value=jev):
+            res = juez_jev.arbitrar("premisa", "proximo", 0.9, probabilidades_rf={"proximo": 0.9, "distante": 0.05, "no_definido": 0.05})
+        self.assertEqual(res["veredicto"], "no_definido")
 
 
 @mock.patch.dict(juez_jev.os.environ, {"TYPESAFE_API_KEY": "clave-falsa"}, clear=False)

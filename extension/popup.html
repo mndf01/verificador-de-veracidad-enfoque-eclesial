@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verificador de Veracidad</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>Verificador de Veracidad</h1>
+    <p class="subtitle">Enfoque eclesial · RF + JEV</p>
+  </header>
+
+  <main>
+    <div id="estado" class="estado">Listo.</div>
+
+    <section id="controles">
+      <label for="premisa">Afirmación a verificar</label>
+      <textarea id="premisa" rows="3" placeholder="Escribe una afirmación doctrinal, o deja vacío para verificar la URL de la pestaña activa…"></textarea>
+      <div class="botones">
+        <button id="btn-url" class="primario">Verificar esta página</button>
+        <button id="btn-premisa">Verificar afirmación</button>
+      </div>
+    </section>
+
+    <section id="resultado" hidden>
+      <div id="veredicto" class="veredicto"></div>
+      <div id="confianza" class="confianza"></div>
+      <div id="jev" class="jev"></div>
+      <details id="evidencias-detalle">
+        <summary>Evidencias recuperadas</summary>
+        <ul id="evidencias"></ul>
+      </details>
+    </section>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

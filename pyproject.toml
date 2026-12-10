@@ -37,6 +37,10 @@ dependencies = [
     # Interfaz de terminal (modo chat interactivo)
     "rich>=13.0",            # renderizado: paneles, tablas, spinners, color
     "prompt_toolkit>=3.0",   # entrada: prompt con historial y autocompletado
+
+    # Servidor HTTP para la extension de Chrome (expone /evaluar a la extension)
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
 ]
 
 [project.optional-dependencies]

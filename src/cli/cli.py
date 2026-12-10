@@ -187,6 +187,8 @@ def _mostrar_informe(resultado) -> None:
         if jev.get("veredicto_jev"):
             print(f"  Veredicto JEV: {jev['veredicto_jev']}"
                   + (f" · confianza {jev['confianza']:.0%}" if jev.get("confianza") is not None else ""))
+        if jev.get("motivo"):
+            print(f"  Arbitraje    : {jev['motivo']}")
     else:
         print(f"\nJEV (árbitro): no disponible (veredicto solo del Random Forest).")
 

@@ -91,13 +91,27 @@ class TestArbitrar(unittest.TestCase):
         with mock.patch.object(juez_jev, "clasificar_pertenencia", return_value=jev):
             res = juez_jev.arbitrar("premisa", "distante", 0.7)
         self.assertEqual(res["veredicto"], "no_definido")
+        # Certeza de rechazo = 1 - noul (0.90), no el propio noul (0.10).
+        self.assertAlmostEqual(res["confianza"], 0.9)
 
-    def test_confianza_baja_marca_no_definido(self):
+    def test_duda_de_pertenencia_marca_no_definido(self):
         jev = {**juez_jev.resultado_neutro(), "disponible": True,
-               "pertenece_alcuerpo": "pertenece", "confianza": 0.1, "veredicto_jev": "proximo"}
+               "pertenece_alcuerpo": "duda", "noul_pertenece": 0.5,
+               "confianza": 0.4, "veredicto_jev": "proximo"}
         with mock.patch.object(juez_jev, "clasificar_pertenencia", return_value=jev):
             res = juez_jev.arbitrar("premisa", "proximo", 0.8)
         self.assertEqual(res["veredicto"], "no_definido")
+
+    def test_pertenece_con_confianza_baja_conserva_rf(self):
+        # Si Jev ya confirmó pertenencia (Noul >= umbral_si) pero duda en Choice (< 0.5),
+        # no debe contradecirse forzando 'no_definido': conserva el veredicto del RF.
+        jev = {**juez_jev.resultado_neutro(), "disponible": True,
+               "pertenece_alcuerpo": "pertenece", "noul_pertenece": 0.99,
+               "confianza": 0.30, "veredicto_jev": "no_definido"}
+        with mock.patch.object(juez_jev, "clasificar_pertenencia", return_value=jev):
+            res = juez_jev.arbitrar("premisa", "proximo", 0.997)
+        self.assertEqual(res["veredicto"], "proximo")
+        self.assertAlmostEqual(res["confianza"], 0.997)
 
     def test_jev_confiable_prevalece(self):
         jev = {**juez_jev.resultado_neutro(), "disponible": True,

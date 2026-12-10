@@ -286,6 +286,8 @@ def _mostrar_jev(consola: Console, resultado) -> None:
         lineas.append(Text(f"\nVeredicto JEV: {veredicto_jev}", style="dim"))
     if conf_jev is not None:
         lineas.append(Text(f"  ·  confianza JEV {conf_jev:.0%}", style="dim"))
+    if jev.get("motivo"):
+        lineas.append(Text(f"\nArbitraje: {jev['motivo']}", style="dim"))
 
     consola.print(Panel(
         Group(*lineas),

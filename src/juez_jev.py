@@ -297,14 +297,17 @@ def arbitrar(premisa: str, veredicto_rf: str, probabilidad_rf: float | None,
              evidencias: list[dict] | None = None, config=None) -> dict:
     """Combina el veredicto del RF con el arbitro Jev para una decisión calibrada.
 
-    Regla (conservadora, no invalida al RF):
+    Regla (conservadora, no invalida al RF sin fundamento):
       * Si Jev no está disponible -> devuelve el veredicto del RF tal cual.
       * Si el Noul "pertenece al corpus" dice NO (<= umbral_no) -> fuerza
-        `no_definido` (el corpus no cubre el tema).
-      * Si el Noul está en DUDA o la confianza del Choice es baja -> marca
-        `no_definido` con motivo "inseguro" (el sistema prefiere no afirmar).
+        `no_definido` con confianza de rechazo `1 - noul` (p. ej. Noul 0.02 -> 98%).
+      * Si el Noul está en DUDA (entre umbral_no y umbral_si) -> marca
+        `no_definido` (no hay certeza de pertenencia al dominio).
+      * Si el Noul dice SÍ (>= umbral_si) pero la confianza del Choice es baja
+        (< CONFIANZA_MINIMA) -> NO contradice la pertenencia ya confirmada;
+        conserva el veredicto del Random Forest y deja constancia del motivo.
       * Si el Noul dice SÍ y el Choice es confiable -> devuelve el veredicto de
-        Jev (que puede confirmar o corregir al RF).
+        Jev (que confirma o corrige al RF).
 
     :return: dict con `veredicto`, `confianza`, `motivo`, y el detalle Jev.
     """
@@ -323,28 +326,51 @@ def arbitrar(premisa: str, veredicto_rf: str, probabilidad_rf: float | None,
     veredicto_jev = jev["veredicto_jev"]
 
     # No pertenece al corpus -> no hay base de comparación.
+    # Noul es P(pertenece), así que la certeza del rechazo es (1 - noul).
     if pertenece == "no_pertenece":
+        conf_rechazo = (1.0 - noul) if noul is not None else conf
+        motivo = "Jev determinó que la premisa no pertenece al corpus canónico."
+        jev["motivo"] = motivo
         return {
             "veredicto": "no_definido",
-            "confianza": noul,
-            "motivo": "Jev determinó que la premisa no pertenece al corpus canónico.",
+            "confianza": conf_rechazo,
+            "motivo": motivo,
             "jev": jev,
         }
 
-    # Duda o baja confianza -> el sistema no afirma.
-    if pertenece == "duda" or conf is None or conf < CONFIANZA_MINIMA:
+    # Duda real sobre si el tema pertenece al corpus -> el sistema no afirma.
+    if pertenece == "duda":
+        motivo = "Jev duda si el tema pertenece al corpus; se marca no_definido."
+        jev["motivo"] = motivo
         return {
             "veredicto": "no_definido",
             "confianza": conf,
-            "motivo": "Jev no está seguro; se prefiere no emitir un veredicto firme.",
+            "motivo": motivo,
+            "jev": jev,
+        }
+
+    # Jev confirmó pertenencia (Noul >= umbral_si), pero su Choice no alcanza confianza
+    # suficiente para corregir al Random Forest -> se respeta el veredicto del RF.
+    if conf is None or conf < CONFIANZA_MINIMA:
+        motivo = (
+            "Jev confirmó pertenencia al corpus, pero sin confianza suficiente para "
+            "corregir al Random Forest; se conserva el veredicto del RF."
+        )
+        jev["motivo"] = motivo
+        return {
+            "veredicto": veredicto_rf,
+            "confianza": probabilidad_rf,
+            "motivo": motivo,
             "jev": jev,
         }
 
     # Pertenece y hay confianza: el veredicto de Jev prevalece sobre el RF.
+    motivo = "Jev confirmó/ajustó el veredicto con confianza alta."
+    jev["motivo"] = motivo
     return {
         "veredicto": veredicto_jev or veredicto_rf,
         "confianza": conf,
-        "motivo": "Jev confirmó/ajustó el veredicto con confianza alta.",
+        "motivo": motivo,
         "jev": jev,
     }
 

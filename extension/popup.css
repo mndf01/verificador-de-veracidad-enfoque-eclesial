@@ -108,6 +108,24 @@ section#resultado {
 .veredicto.no_definido { background: #e3f2fd; color: var(--azul); }
 
 .confianza { font-size: 12px; color: var(--gris); margin-bottom: 6px; }
+
+.estrellas {
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  margin-bottom: 2px;
+}
+
+.estrellas .llena { color: #f5a623; }
+.estrellas .vacia { color: #d1d5db; }
+
+.estrellas .etiqueta {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--gris);
+  margin-top: 2px;
+}
 .jev { font-size: 12px; color: #6d28d9; margin-bottom: 6px; }
 
 details { margin-top: 8px; }

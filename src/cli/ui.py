@@ -162,6 +162,14 @@ def mostrar_resultado(consola: Console, resultado, titulo_url: str | None = None
     cuerpo = Text()
     cuerpo.append(f"{icono} {etiqueta}", style=f"bold {color}")
     cuerpo.append(f"   ·   confianza en este veredicto: {confianza}\n\n", style="dim")
+
+    # Lectura visual (estrellas) del respaldo en el corpus.
+    from src.presentacion import ESTRELLAS_MAX, estrellas, etiqueta_respaldo
+    n_estrellas = estrellas(clase, resultado.probabilidad)
+    cuerpo.append("★" * n_estrellas, style=f"bold {color}")
+    cuerpo.append("☆" * (ESTRELLAS_MAX - n_estrellas), style="grey35")
+    cuerpo.append(f"   {etiqueta_respaldo(clase)}\n", style="dim")
+
     cuerpo.append(_sentencia(clase), style="")
 
     consola.print(Panel(
@@ -289,7 +297,7 @@ def _mostrar_jev(consola: Console, resultado) -> None:
 
     consola.print(Panel(
         Group(*lineas),
-        title="[bold]JEV (árbitro)[/bold]",
+        title="[bold]JEV (ensamble)[/bold]",
         border_style="magenta",
         padding=(0, 1),
     ))

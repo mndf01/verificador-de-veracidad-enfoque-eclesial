@@ -30,6 +30,9 @@ function mostrarResultado(d) {
   v.textContent = veredictoLabel(d.veredicto);
   v.className = "veredicto " + d.veredicto;
 
+  // Estrellas: la regla la calcula el servidor (fuente única de verdad).
+  pintarEstrellas(d);
+
   const conf = document.getElementById("confianza");
   conf.textContent = d.probabilidad != null
     ? "Confianza combinada: " + (d.probabilidad * 100).toFixed(0) + "%"
@@ -53,7 +56,41 @@ function mostrarResultado(d) {
   });
 }
 
-async function evaluar(body) {
+function pintarEstrellas(d) {
+  // Usa los valores del servidor; si no vinieran, los calcula localmente igual.
+  const max = d.estrellas_max || 5;
+  const n = (typeof d.estrellas === "number") ? d.estrellas : estrellasLocal(d.veredicto, d.probabilidad);
+  const etiqueta = d.etiqueta_respaldo || ETIQUETA_RESPALDO[d.veredicto] || "";
+
+  const cont = document.getElementById("estrellas");
+  cont.innerHTML = "";
+  for (let i = 0; i < max; i++) {
+    const s = document.createElement("span");
+    s.textContent = i < n ? "★" : "☆";
+    s.className = i < n ? "llena" : "vacia";
+    cont.appendChild(s);
+  }
+  const lbl = document.createElement("span");
+  lbl.className = "etiqueta";
+  lbl.textContent = etiqueta;
+  cont.appendChild(lbl);
+}
+
+const ETIQUETA_RESPALDO = {
+  proximo: "Respaldo alto en el corpus",
+  distante: "Respaldo bajo en el corpus",
+  no_definido: "Sin base en el corpus",
+};
+
+// Misma regla que src/presentacion.py (solo se usa si el servidor no la envía).
+function estrellasLocal(clase, confianza) {
+  const rango = { proximo: [4, 5], distante: [2, 3], no_definido: [1, 1] }[clase];
+  if (!rango) return 1;
+  const umbral = { proximo: 0.80, distante: 0.65 }[clase];
+  const conf = Number(confianza);
+  return (umbral != null && conf >= umbral) ? rango[1] : rango[0];
+}
+
   setEstado("Evaluando…", "cargando");
   btnUrl.disabled = btnPremisa.disabled = true;
   try {

@@ -27,10 +27,10 @@ log = logging.getLogger(__name__)
 # Asignaciones de nivel_autoridad numérico → etiqueta legible (para la presentación).
 NIVEL_AUTORIDAD_LABEL = {
     0.33: "Nivel 1 (local / expansión dinámica)",
-    0.55: "Nivel 2 — Compendio DSI (magisterial)",
+    0.55: "Nivel 2 — Compendio DSI / Suma Teológica / Acto particular DDF",
     0.66: "Nivel 2 (nacional)",
-    0.70: "Nivel 2 — Decreto / Declaración (Vaticano II)",
-    0.85: "Nivel 3 — Constitución (Vaticano II)",
+    0.70: "Nivel 2 — Decreto / Declaración (Vaticano II / DDF)",
+    0.85: "Nivel 3 — Constitución (Vaticano II) / Denzinger (Magisterio)",
     1.0: "Nivel 3 (universal — Código de Derecho Canónico)",
 }
 

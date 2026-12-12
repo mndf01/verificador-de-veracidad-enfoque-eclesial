@@ -82,6 +82,11 @@ verificador-de-veracidad-enfoque-eclesial/
 │   │   ├── ui.py            # Renderizado con Rich (paneles, tablas, barras)
 │   │   └── __main__.py      # lanzador (python -m src.cli)
 │   │
+│   ├── webpage/             # Interfaz web tipo chat (FastAPI + HTMX + Tailwind)
+│   │   ├── app.py           # Rutas: /mensaje, /evaluar, /pdf, /reiniciar
+│   │   ├── sesiones.py      # Una SesionChat por navegador (cookie), con caducidad
+│   │   └── templates/       # Vistas Jinja2 y parciales HTMX
+│   │
 │   ├── base_datos/          # Capa RAG (ChromaDB + embeddings)
 │   │   ├── embeddings.py    # Función de embedding (modelo SBERT desde config)
 │   │   └── chromaDB.py      # Cliente, colección, normalizar item, indexar y consultar corpus
@@ -380,6 +385,20 @@ python -m src.cli evaluar "https://www.vaticannews.va/es/..." \
 ```
 
 > 💡 **Nota:** Si todavía no se ha entrenado `data/modelo_rf.joblib` (con `verificador entrenar`), el comando `evaluar` **imprime igualmente todo el `INFORME DE VERACIDAD` del IVR** (URL, premisa, conceptos detectados, IVR máx/medio/mín y el Top 5 de evidencias con sus señales `SB`, `L`, `SO`, `J`) e indica al final cómo entrenar el modelo Random Forest.
+
+### Modo web (`verificador web`)
+
+Versión en el navegador del modo chat (FastAPI + HTMX + Tailwind). Usa la misma
+`SesionChat` y el mismo orquestador que `verificador chat`, con una sesión por navegador:
+
+```bash
+verificador web                 # http://127.0.0.1:8000
+python -m src.webpage --port 8080 --recargar
+```
+
+- Escribe una URL o una afirmación; los comandos `/ayuda`, `/historial`, `/modelo`, `/pdf`, `/pdf off` y `/salir` funcionan igual que en la terminal.
+- El PDF de expansión dinámica se sube con el botón 📎 (sustituye a `/pdf RUTA`).
+- El código vive en `src/webpage/` (`app.py` rutas, `sesiones.py` estado por navegador, `templates/` vistas HTMX).
 
 ### 4. Índice de Veracidad Relativa (IVR — `src/vectorizacion/ivr.py`)
 

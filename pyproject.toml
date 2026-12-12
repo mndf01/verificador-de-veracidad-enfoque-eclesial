@@ -37,6 +37,12 @@ dependencies = [
     # Interfaz de terminal (modo chat interactivo)
     "rich>=13.0",            # renderizado: paneles, tablas, spinners, color
     "prompt_toolkit>=3.0",   # entrada: prompt con historial y autocompletado
+
+    # Interfaz web (modo chat en el navegador: `verificador web`)
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",   # subida de PDF (formularios multipart)
 ]
 
 [project.optional-dependencies]
@@ -56,5 +62,8 @@ verificador = "src.cli:main"
 # `python -m src.*`). Además de `config` como módulo top-level, se registran los
 # paquetes `src` para que el entry point `verificador` funcione tras
 # `pip install -e .`.
-packages = ["src", "src.base_datos", "src.corp_extractor", "src.expansion_dinamica", "src.modelo", "src.procesamiento_nlp", "src.vectorizacion", "src.web_extractor", "src.cli", "src.dataset"]
+packages = ["src", "src.base_datos", "src.corp_extractor", "src.expansion_dinamica", "src.modelo", "src.procesamiento_nlp", "src.vectorizacion", "src.web_extractor", "src.cli", "src.dataset", "src.webpage"]
 py-modules = ['config']
+
+[tool.setuptools.package-data]
+"src.webpage" = ["templates/*.html", "templates/parciales/*.html", "static/*"]

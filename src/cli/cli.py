@@ -96,6 +96,13 @@ def construir_parser() -> argparse.ArgumentParser:
     p_chat.add_argument("--sin-color", action="store_true", help="Desactiva el color.")
     p_chat.set_defaults(func=_cmd_chat)
 
+    # ---- web ----
+    p_web = sub.add_parser("web", help="Interfaz web (chat) en el navegador.")
+    p_web.add_argument("--host", default="127.0.0.1", help="Dirección de escucha.")
+    p_web.add_argument("--port", type=int, default=8000, help="Puerto (por defecto 8000).")
+    p_web.add_argument("--recargar", action="store_true", help="Recarga automática al editar (desarrollo).")
+    p_web.set_defaults(func=_cmd_web)
+
     return ap
 
 
@@ -439,6 +446,12 @@ def _cmd_chat(args: argparse.Namespace) -> int:
     """Lanza el modo chat interactivo (Rich + prompt_toolkit)."""
     from src.cli.chat import ejecutar_chat
     return ejecutar_chat(ruta_pdf=args.pdf, sin_color=args.sin_color)
+
+
+def _cmd_web(args: argparse.Namespace) -> int:
+    """Lanza la interfaz web (FastAPI + HTMX)."""
+    from src.webpage.__main__ import ejecutar_web
+    return ejecutar_web(args.host, args.port, args.recargar)
 
 
 def _cmd_entrenar(args: argparse.Namespace) -> int:

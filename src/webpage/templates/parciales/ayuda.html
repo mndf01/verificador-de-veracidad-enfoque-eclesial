@@ -1,0 +1,21 @@
+{% import "parciales/macros.html" as m %}
+{{ m.burbuja_usuario(texto) }}
+{% call m.burbuja_sistema() %}
+<div class="rounded-2xl rounded-tl-md border border-stone-200 bg-white px-5 py-4 text-sm shadow-xs">
+  <p class="mb-2 font-serif text-lg font-semibold">Comandos</p>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
+    {% for cmd, desc in [
+        ("https://…", "Evalúa la noticia de esa URL (descarga y analiza el cuerpo)"),
+        ("texto libre", "Evalúa el texto como afirmación a contrastar"),
+        ("📎", "Carga un PDF en la sesión (expansión dinámica)"),
+        ("/pdf", "Muestra el PDF cargado · /pdf off lo quita"),
+        ("/modelo", "Información del modelo cargado"),
+        ("/historial", "Evaluaciones previas de esta sesión"),
+        ("/ayuda", "Esta ayuda"),
+        ("/salir", "Cierra la sesión y empieza una nueva"),
+    ] %}
+    <dt class="font-mono text-xs leading-5 text-vino">{{ cmd }}</dt><dd class="text-stone-600">{{ desc }}</dd>
+    {% endfor %}
+  </dl>
+</div>
+{% endcall %}

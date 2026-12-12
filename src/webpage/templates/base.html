@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Verificador de Veracidad{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236b1d2a'/><path d='M16 7v18M10 13h12' stroke='%23e9d8b4' stroke-width='2.4' stroke-linecap='round'/></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  {# Tailwind v4 (compilador en el navegador) y HTMX. Para producción conviene
+     compilar Tailwind con su CLI standalone y servir el CSS desde /static. #}
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+      --color-pergamino: #f7f4ee;
+      --color-tinta: #1f1b16;
+      --color-vino: #6b1d2a;
+      --color-vino-claro: #8a2c3c;
+      --color-oro: #b48a4a;
+    }
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+</head>
+<body class="h-full bg-pergamino font-sans text-tinta antialiased">
+  {% block cuerpo %}{% endblock %}
+  <script src="{{ url_for('static', path='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% import "parciales/macros.html" as m %}
+{% call m.burbuja_sistema() %}
+{% if error %}
+<div class="inline-block rounded-2xl rounded-tl-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-900">
+  <p class="font-medium">No se pudo cargar el PDF</p>
+  <p class="mt-0.5 text-rose-800/90">{{ error }}</p>
+</div>
+{% else %}
+<div class="inline-block rounded-2xl rounded-tl-md border border-violet-200 bg-violet-50/70 px-4 py-3 text-sm text-violet-900">
+  <p><span class="font-medium">PDF cargado:</span> {{ resumen.nombre }}</p>
+  <p class="mt-0.5 text-xs text-violet-700">{{ resumen.paginas }} páginas · {{ resumen.fragmentos }} fragmentos · esquema {{ resumen.esquema }} · {{ nivel }}</p>
+  {% for aviso in resumen.advertencias %}
+  <p class="mt-1.5 text-xs text-amber-700">⚠ {{ aviso }}</p>
+  {% endfor %}
+  <p class="mt-2 text-xs text-violet-700/80">Las próximas consultas se contrastarán también contra este documento.</p>
+</div>
+{% endif %}
+{% endcall %}
+{% with oob = true %}{% include "parciales/estado_pdf.html" %}{% endwith %}

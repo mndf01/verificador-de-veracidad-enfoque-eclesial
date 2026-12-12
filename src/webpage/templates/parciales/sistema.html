@@ -1,0 +1,9 @@
+{% import "parciales/macros.html" as m %}
+{% if texto %}{{ m.burbuja_usuario(texto) }}{% endif %}
+{% call m.burbuja_sistema() %}
+<div class="inline-block rounded-2xl rounded-tl-md border px-4 py-2.5 text-sm
+            {% if tono == 'rose' %}border-rose-200 bg-rose-50 text-rose-900{% else %}border-stone-200 bg-white text-stone-600{% endif %}">
+  {{ mensaje }}
+</div>
+{% endcall %}
+{% if actualizar_pdf %}{% with oob = true %}{% include "parciales/estado_pdf.html" %}{% endwith %}{% endif %}

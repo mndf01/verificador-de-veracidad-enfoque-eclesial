@@ -1,0 +1,13 @@
+{% import "parciales/macros.html" as m %}
+{{ m.burbuja_usuario(texto) }}
+{% call m.burbuja_sistema() %}
+<div class="rounded-2xl rounded-tl-md border border-stone-200 bg-white px-5 py-4 text-sm shadow-xs">
+  <p class="mb-2 font-serif text-lg font-semibold">Modelo Random Forest</p>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
+    <dt class="text-stone-400">Clases</dt><dd>{{ modelo.clases | join(", ") or "—" }}</dd>
+    <dt class="text-stone-400">Variables</dt><dd class="tabular-nums">{{ modelo.n_features }}</dd>
+    <dt class="text-stone-400">Árboles</dt><dd class="tabular-nums">{{ modelo.n_estimators }}</dd>
+    <dt class="text-stone-400">Ruta</dt><dd class="break-all font-mono text-xs text-stone-600">{{ modelo.ruta }}</dd>
+  </dl>
+</div>
+{% endcall %}

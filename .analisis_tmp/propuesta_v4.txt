@@ -1,0 +1,144 @@
+CARRERA DE INGENIERÍA INFORMÁTICA
+Título
+Evaluación de un modelo híbrido basado en Heurísticas Semánticas y Random Forest para la detección de inconsistencias de noticias digitales frente a textos normativos canónicos
+Alumnos:
+Delvalle Franco, Matias Natanael
+Gnatenko Tcachuk, Misael David
+Benítez Rivero, Alejandro Andrés
+08/08/2026 [   ] Lo marcado ha sido modificado conforme a instrucciones de la tutora
+Encarnación, Itapúa, Paraguay
+2026
+Planteamiento del problema
+En la actualidad, la proliferación de desinformación (fenómeno conocido como fake news) en ámbitos institucionales específicos, como el eclesiástico, presenta un desafío crítico de interpretación. Este problema tiene su causa fundamental en la alta complejidad del lenguaje técnico-jurídico utilizado en los estatutos oficiales y el Derecho Canónico, lo cual genera una brecha entre la terminología teológica y el lenguaje coloquial utilizado en las noticias digitales.
+Para combatir esta problemática, el mercado tecnológico ha recurrido a modelos de lenguaje e inteligencia artificial; sin embargo, los sistemas actuales suelen actuar como "cajas negras". Esto significa que, aunque puedan clasificar un texto, dificultan enormemente la trazabilidad de las fuentes y la justificación lógica de una contradicción. Adicionalmente, los sistemas de verificación de dominio abierto intentan buscar la verdad en todo internet, careciendo de los límites necesarios para auditar afirmaciones restringiéndose exclusivamente a un corpus documental normativo, estático y curado.
+Si esta carencia técnica no se resuelve mediante enfoques de Inteligencia Artificial Explicable (XAI), las instituciones, los juristas y el público en general seguirán vulnerables a interpretaciones erróneas. La falta de un sistema transparente que devuelva citas textuales exactas y racionales claros por cada veredicto perpetuará la desinformación y la desconfianza en el análisis documental del ámbito eclesiástico.
+Ante la evidente necesidad de un sistema que no solo clasifique la veracidad, sino que fundamente su respuesta de manera auditable en la normativa oficial vigente, surge la siguiente interrogante principal:
+¿De qué manera el desarrollo de un algoritmo interpretable de Índice de Veracidad Relativa (IVR) y un clasificador Random Forest, apoyado en arquitecturas de Generación Aumentada por Recuperación (RAG), optimizará la clasificación y trazabilidad de afirmaciones frente al corpus normativo eclesiástico?
+Justificación
+Importancia y Conveniencia del Proyecto
+La proliferación de desinformación en el entorno digital presenta un desafío crítico cuando involucra normativas institucionales complejas. La conveniencia de este trabajo de grado radica en investigar y evaluar una herramienta transparente de Inteligencia Artificial Explicable (XAI). A diferencia de los modelos de caja negra, este proyecto propone hibridar una fórmula matemática propia con un modelo de aprendizaje supervisado que, por su naturaleza, permite auditar la cadena de razonamiento lógico y devolver la cita exacta del corpus normativo.
+Beneficios Tecnológicos y Operativos
+Desde el punto de vista de la ingeniería de software, el proyecto aporta el diseño de un pipeline de Procesamiento de Lenguaje Natural (NLP) basado en una "arquitectura desacoplada". El uso de Random Forest como modelo de clasificación final aporta un beneficio algorítmico crucial: el manejo excepcional de características estructuradas sin riesgo elevado de overfitting, permitiendo medir la importancia de cada variable matemática (Feature Importance). Asimismo, la interfaz gráfica a desarrollar operará estrictamente como un entorno de pruebas (testbed) para validar empíricamente la viabilidad de esta hipótesis algorítmica y la arquitectura RAG subyacente.
+Beneficios Sociales
+A nivel social, la validación de este modelo promueve la transparencia y combate la manipulación mediática, estableciendo bases tecnológicas confiables para el análisis de noticias vinculadas al ámbito normativo eclesiástico.
+Beneficiarios del Proyecto
+Beneficiarios Directos: Instituciones religiosas, juristas de derecho canónico, auditores y periodistas especializados que requieren sustento metodológico y herramientas precisas para contrastar rápidamente afirmaciones externas.
+Beneficiarios Indirectos: La comunidad académica y tecnológica interesada en implementaciones prácticas de Inteligencia Artificial Explicable (XAI) aplicadas a dominios cerrados, así como los lectores que consumen información en medios de comunicación.
+Objetivos
+Objetivo General
+Evaluar la eficacia de un modelo de validación híbrido, compuesto por un algoritmo heurístico propio (IVR) y un clasificador Random Forest, en la detección automatizada de inconsistencias contextuales de noticias digitales frente a un corpus normativo estático de dominio cerrado.
+Objetivos Específicos
+Procesar el contenido textual de fuentes periodísticas mediante técnicas de extracción web y mapeo ontológico para su estructuración y posterior vectorización.
+Cuantificar la similitud semántica y literal de las premisas mediante el diseño y cálculo matemático del Índice de Veracidad Relativa (IVR).
+Validar la eficacia del modelo híbrido entrenando un clasificador de aprendizaje supervisado (Random Forest) alimentado directamente por las métricas del IVR, garantizando la explicabilidad (XAI) mediante la extracción de la cita normativa exacta.
+Alcances y límites
+Alcances
+El presente proyecto abarcará el diseño, desarrollo e implementación de un pipeline analítico y un entorno de pruebas funcional del "Validador Eclesiástico". Operativamente, la investigación cubrirá los siguientes módulos:
+Módulo de Ingesta: Desarrollo de un motor de Web Scraping en Python para capturar, limpiar y normalizar el texto de las URLs proporcionadas.
+Módulo de Conocimiento y Contexto: Creación de una ontología teológica pragmática y carga de un corpus estático predefinido en una base de datos vectorial para su procesamiento con técnicas de Generación Aumentada por Recuperación (RAG).
+Capa Lógica (Algoritmo IVR): Programación matemática de la heurística propia (IVR), integrando métricas de similitud semántica y coincidencia literal.
+Módulo de Clasificación: Entrenamiento del modelo supervisado Random Forest para categorizar la salida final basándose en el vector de características del IVR.
+Entorno de Pruebas (Interfaz): Construcción de una interfaz cliente interactiva tipo chat en Angular, cuyo único alcance es servir como entorno de validación (testbed) para el consumo de la API del modelo predictivo.
+Límites
+Para asegurar el rigor investigativo y la viabilidad técnica, quedan explícitamente excluidas las siguientes funciones:
+Búsqueda en Dominio Abierto: El sistema no validará eventos empíricos en internet ni contrastará información contra bases de datos dinámicas. Su universo de validación estará estrictamente confinado a los documentos pre-cargados.
+Análisis Multimedia: El procesamiento se limitará a cadenas de texto, excluyendo el análisis de imágenes, grabaciones de audio o contenidos en video.
+Multilingüismo: El diccionario de términos y el modelo RAG estarán calibrados exclusivamente para interpretar documentos en idioma español.
+Escalabilidad Comercial: El producto final será un prototipo académico de laboratorio. Se excluye la implementación de arquitecturas empresariales masivas o pasarelas de comercialización.
+Actualización y Temporalidad del Corpus: El sistema no opera con consultas en tiempo real a los servidores vaticanos durante su fase de producción. Para garantizar la inmutabilidad de los datos y la explicabilidad (XAI), el motor validará las noticias contra instantáneas estáticas del corpus normativo, las cuales podrán ser actualizadas mediante procesos de ingesta aislados.
+Estado del Arte (antecedentes de la investigación)
+El desarrollo de sistemas de verificación de hechos ha evolucionado significativamente, pasando de enfoques de dominio abierto a arquitecturas restrictivas que priorizan la trazabilidad. A continuación, se detallan las investigaciones recientes más relevantes que abordan problemáticas similares:
+Generación Aumentada por Recuperación en Dominios Cerrados
+Autores: Pu, Y. et al. (2024).
+Objetivo/Sistema: Desarrollaron una arquitectura personalizada de Retrieval-Augmented Generation (RAG) evaluada para respuestas basadas en documentación técnica restringida, demostrando que restringir la recuperación a corpus evaluados reduce la alucinación.
+Diferencia de la propuesta: Mientras que la investigación de Pu et al. se centra en ingeniería electrónica, este Trabajo Final de Grado adapta la arquitectura estricta hacia las particularidades semánticas del Derecho Canónico.
+Procesamiento de Lenguaje Natural en el Dominio Legal
+Autores: Ariai, F. & Demartini, G. (2024).
+Objetivo/Sistema: Realizaron un análisis sobre los desafíos del NLP en el dominio legal, destacando que el mapeo ontológico mejora la recuperación de información en dominios con terminología compleja.
+Diferencia de la propuesta: Este proyecto aporta una solución directa mediante la creación de un Módulo de Contexto (Tesauro) que traducirá afirmaciones noticiosas comunes a la jerarquía teológica, un vacío documentado en la literatura.
+Modelos de Similitud Semántica para Recuperación de Textos
+Autores: Reimers, N. & Gurevych, I. (2019).
+Objetivo/Sistema: Presentaron la arquitectura SBERT (Sentence-BERT), demostrando que el uso de embeddings supera ampliamente a métodos tradicionales en tareas de similitud semántica.
+Diferencia de la propuesta: Este Trabajo Final de Grado utilizará SBERT únicamente como motor de la variable de similitud semántica dentro de la heurística propia (IVR), ponderando este resultado junto con reglas de coincidencia literal y pesos de autoridad.
+Explicabilidad en Sistemas Automatizados de Verificación
+Autores: Vallayil, M. et al. (2023).
+Objetivo/Sistema: Investigaron los mecanismos de justificación en la Inteligencia Artificial explicable (XAI), determinando que los sistemas en marcos de alta rendición de cuentas requieren devolver citas textuales y racionales claras.
+Diferencia de la propuesta: La mayoría de los sistemas evaluados actúan señalando probabilidades. El enfoque híbrido propuesto (IVR + Random Forest) categorizará las premisas y entregará obligatoriamente el Artículo específico que fundamenta la respuesta evaluando la importancia de variables.
+Herramientas Basadas en Transformers y Random Forest para la Verificación Automatizada de Hechos
+Autores: Bayani, A., Ayotte, A., & Nikiema, J. N. (2024).
+Objetivo/Sistema: Desarrollaron un sistema de verificación de hechos enfocado en información de salud que detecta inconsistencias vectorizando oraciones de páginas web y artículos científicos mediante modelos basados en BERT, para luego aplicar métricas matemáticas como la similitud coseno. Dentro de este pipeline, el algoritmo Random Forest fue utilizado para realizar una clasificación temática inicial de las oraciones, agrupándolas antes de ejecutar la comparación de evidencia.
+Diferencia de la propuesta: Mientras que la investigación de Bayani et al. (2024) utiliza el Random Forest únicamente como un modelo de apoyo temprano para agrupar temáticas, este Trabajo Final de Grado propone una arquitectura inversa e innovadora. Nuestro modelo posiciona al Random Forest como el clasificador supervisor final, alimentándolo directamente con las métricas estructuradas de similitud semántica (IVR). Esto garantiza que la detección de la inconsistencia mantenga un alto nivel de explicabilidad (XAI) mediante el análisis de importancia de variables (Feature Importance), superando la opacidad de los sistemas que confían la decisión final a modelos de lenguaje profundo.
+Herramientas a utilizar
+Para la consecución de los objetivos investigativos se empleará el siguiente ecosistema tecnológico, seleccionado bajo un enfoque de "Desarrollo Basado en Contratos":
+Lenguajes de Programación
+Python: Lenguaje principal para programar el Web Scraper, el cálculo matemático del IVR y el entrenamiento del clasificador predictivo.
+TypeScript / JavaScript: Utilizados para la lógica y el dinamismo del entorno de pruebas (interfaz cliente).
+Frameworks y Librerías
+Machine Learning (NLP y XAI): Se utilizará scikit-learn para la implementación del algoritmo de aprendizaje supervisado (Random Forest). Para la vectorización de textos, se emplearán modelos de embeddings a través de SBERT.
+Framework Frontend: Se utilizará Angular para construir la vista reactiva y modular orientada al consumo de la API del motor de validación.
+Librerías de Extracción: Herramientas orientadas a la extracción limpia de texto (como Trafilatura, BeautifulSoup o Scrapy).
+Gestores de Base de Datos
+Bases de Datos Vectoriales: Se implementará ChromaDB para almacenar los documentos normativos estáticos de la Iglesia en formato de embeddings, pilar de la arquitectura RAG.
+Entornos de Desarrollo Integrado (IDEs)
+Visual Studio Code / PyCharm / Jupyter Notebooks: Como editores para la estructuración del pipeline analítico y la prueba de hipótesis algorítmicas.
+Metodología de Desarrollo
+Metodología Ágil e Integración Continua: Gestión mediante Sprints alineados a ramas cortas de desarrollo en GitHub, asegurando la comunicación entre módulos informáticos mediante un Contrato de Datos (formato JSON) preestablecido.
+Resultados esperados
+Al culminar el presente trabajo de investigación, se entregarán los siguientes productos y resultados tangibles:
+Entorno de Pruebas Funcional (Testbed): Un sistema modular con arquitectura cliente-servidor que integre el pipeline algorítmico y una interfaz. Será capaz de procesar una URL, contrastar su información contra el corpus estático, y clasificarla, priorizando la identificación de premisas contradictorias (estado "En Contra"), devolviendo la cita exacta de la norma vulnerada."
+Algoritmo Híbrido Calibrado (IVR + Random Forest): La formulación matemática en código del Índice de Veracidad Relativa conectada al modelo de aprendizaje supervisado, evidenciando su capacidad combinada para el análisis de textos de dominio normativo.
+Base de Conocimiento: Un corpus normativo procesado e indexado vectorial, acompañado de la ontología teológica desarrollada para estandarizar las consultas.
+Memoria Técnica de Investigación: El documento final de Trabajo Final de Grado que detallará exhaustivamente el reporte estadístico y explicable (XAI) del clasificador. Incluirá la Matriz de Confusión, métricas académicas (F1-Score, Recall) y la gráfica de Importancia de Variables (Feature Importance).
+Cronograma
+El desarrollo de la investigación se divide funcionalmente en perfiles de ingeniería de datos, backend y machine learning:
+Mes
+Actividad Principal
+Responsables
+Entregable para el Trabajo Final de Grado
+1
+Curación de Fuentes y Ontología. Limpieza, fragmentación (chunking) y creación del diccionario de términos.
+Data Engineer
+Base de datos vectorial inicial y Thesaurus.
+2
+Desarrollo de Scraper y Recuperación RAG. Creación del motor de extracción y cálculo base del IVR (Contrato de Datos).
+Backend Engineer
+Prototipo funcional de extracción y pipeline de datos numéricos.
+3
+Entrenamiento del Modelo (Random Forest). Programar el algoritmo de aprendizaje supervisado y la técnica XAI.
+ML Engineer
+Modelo entrenado evaluando las sub-métricas del IVR.
+4
+Pruebas y Métricas Estadísticas. Probar el pipeline con el entorno web. Calcular Precisión, Recall y Matriz de Confusión.
+ML Engineer
+Capítulo de Resultados y Gráficos de Feature Importance.
+5
+Redacción y Pulido. Finalización de la memoria técnica y preparación de la defensa.
+Todo el equipo
+Documento de Trabajo Final de Grado Completo.
+Referencias bibliográficas
+Ariai, F., & Demartini, G. (2024). Natural language processing for the legal domain: A survey of tasks, datasets, models, and challenges. ACM Computing Surveys, 58, 1-37. https://doi.org/10.1145/3777009
+Pu, Y., He, Z., Qiu, T., Wu, H., & Yu, B. (2024). Customized retrieval augmented generation and benchmarking for EDA tool documentation QA. 2024 ACM/IEEE International Conference On Computer Aided Design (ICCAD), 1-9. https://doi.org/10.1145/3676536.3676730
+Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. ArXiv, abs/1908.10084. https://doi.org/10.18653/v1/d19-1410
+Vallayil, M., Nand, P., Yan, W., & Allende-Cid, H. (2023). Explainability of automated fact verification systems: A comprehensive review. Applied Sciences. https://doi.org/10.20944/preprints202310.0366.v1
+Bayani, A., Ayotte, A., & Nikiema, J. N. (2025). Transformer-Based Tool for Automated Fact-Checking of Online Health Information: Development Study. JMIR Infodemiology, 5, e56831. https://doi.org/10.2196/56831
+Anexos
+Nota de aceptación:  N/A
+No Aplica porque la investigación se desarrolla bajo una modalidad de dominio público curado. No depende de los servidores, APIs privadas ni datos confidenciales de ninguna empresa o entidad externa. El corpus normativo estático que se utilizará (como el Código de Derecho Canónico) está disponible de forma abierta y pública para su libre consulta e indexación. Al construir un pipeline de ingesta y conjunto de datos de prueba (dataset sintético) propio, el proyecto posee total autonomía legal y técnica.
+Presupuesto
+NRO
+CONCEPTO
+CANTIDAD
+PRECIO UNITARIO
+TOTAL
+1
+Conectividad a Internet (Proporcional desarrollo)
+3
+200.000
+600.000
+2
+Traslado a Encarnación por viaje de (Ida y Vuelta)
+2
+100.000
+200.000
+TOTAL
+800.000

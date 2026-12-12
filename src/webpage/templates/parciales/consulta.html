@@ -1,0 +1,16 @@
+{% import "parciales/macros.html" as m %}
+{{ m.burbuja_usuario(texto) }}
+
+{# Marcador que se dispara solo: pide la evaluación y se reemplaza por el resultado. #}
+<div hx-post="/evaluar/{{ pid }}" hx-trigger="load" hx-swap="outerHTML" class="pendiente">
+  {% call m.burbuja_sistema() %}
+  <div class="inline-flex items-center gap-3 rounded-2xl rounded-tl-md border border-stone-200 bg-white px-4 py-3 text-sm text-stone-500 shadow-xs">
+    <span class="flex gap-1">
+      <span class="punto size-1.5 rounded-full bg-oro"></span>
+      <span class="punto size-1.5 rounded-full bg-oro"></span>
+      <span class="punto size-1.5 rounded-full bg-oro"></span>
+    </span>
+    Contrastando con el corpus…
+  </div>
+  {% endcall %}
+</div>

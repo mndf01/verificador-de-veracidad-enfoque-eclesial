@@ -1,0 +1,23 @@
+{# Clases completas por tono (no se construyen con interpolación para que un
+   futuro build de Tailwind las detecte al escanear las plantillas). #}
+{% set TONOS = {
+  "emerald": {"insignia": "bg-emerald-50 text-emerald-800 ring-emerald-200", "barra": "bg-emerald-500", "borde": "border-l-emerald-500", "punto": "bg-emerald-500"},
+  "amber":   {"insignia": "bg-amber-50 text-amber-800 ring-amber-200",       "barra": "bg-amber-500",   "borde": "border-l-amber-500",   "punto": "bg-amber-500"},
+  "sky":     {"insignia": "bg-sky-50 text-sky-800 ring-sky-200",             "barra": "bg-sky-500",     "borde": "border-l-sky-500",     "punto": "bg-sky-500"},
+  "stone":   {"insignia": "bg-stone-100 text-stone-700 ring-stone-200",      "barra": "bg-stone-400",   "borde": "border-l-stone-400",   "punto": "bg-stone-400"},
+} %}
+
+{% macro burbuja_usuario(texto) %}
+<div class="flex justify-end">
+  <div class="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-vino px-4 py-2.5 text-[15px] leading-relaxed text-white shadow-sm">{{ texto }}</div>
+</div>
+{% endmacro %}
+
+{% macro burbuja_sistema() %}
+<div class="flex gap-3">
+  <div class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-stone-200/80">
+    <svg viewBox="0 0 32 32" class="size-4"><path d="M16 6v20M9.5 12.5h13" stroke="#6b1d2a" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg>
+  </div>
+  <div class="min-w-0 flex-1">{{ caller() }}</div>
+</div>
+{% endmacro %}

@@ -1,0 +1,25 @@
+{% import "parciales/macros.html" as m %}
+{{ m.burbuja_usuario(texto) }}
+{% call m.burbuja_sistema() %}
+{% set registros = sesion.chat.historial %}
+{% if not registros %}
+<div class="inline-block rounded-2xl rounded-tl-md border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-600">
+  Aún no hay evaluaciones en esta sesión.
+</div>
+{% else %}
+<div class="overflow-hidden rounded-2xl rounded-tl-md border border-stone-200 bg-white text-sm shadow-xs">
+  <p class="px-5 pb-2 pt-4 font-serif text-lg font-semibold">Historial de esta sesión</p>
+  <ol class="divide-y divide-stone-100">
+    {% for reg in registros %}
+    {% set tono = m.TONOS[tonos.get(reg.veredicto, "stone")] %}
+    <li class="flex items-center gap-3 px-5 py-2.5">
+      <span class="w-4 text-right text-xs tabular-nums text-stone-400">{{ loop.index }}</span>
+      <span class="min-w-0 flex-1 truncate text-stone-700" title="{{ reg.consulta }}">{{ reg.consulta }}</span>
+      <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 {{ tono.insignia }}">{{ reg.veredicto or "—" }}</span>
+      <span class="w-10 shrink-0 text-right text-xs tabular-nums text-stone-500">{% if reg.probabilidad is not none %}{{ "%.0f" | format(reg.probabilidad * 100) }}%{% else %}—{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endif %}
+{% endcall %}

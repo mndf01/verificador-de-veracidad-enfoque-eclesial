@@ -1,0 +1,13 @@
+{# Indicador del PDF en sesión. Se reemplaza fuera de banda (hx-swap-oob) al cargar/quitar. #}
+<div id="estado-pdf" {% if oob %}hx-swap-oob="true"{% endif %}>
+  {% if sesion.nombre_pdf %}
+  <div class="flex max-w-56 items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 py-1 pl-2.5 pr-1 text-xs text-violet-800">
+    <svg viewBox="0 0 24 24" class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+    <span class="truncate" title="{{ sesion.nombre_pdf }}">{{ sesion.nombre_pdf }}</span>
+    <button type="button" title="Quitar PDF" hx-post="/pdf/quitar" hx-target="#mensajes" hx-swap="beforeend"
+            class="rounded-full p-0.5 transition hover:bg-violet-200">
+      <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  {% endif %}
+</div>

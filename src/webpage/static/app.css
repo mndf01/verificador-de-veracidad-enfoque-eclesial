@@ -22,3 +22,31 @@
 }
 
 summary::-webkit-details-marker { display: none; }
+
+/* Partes de la noticia que coinciden con el corpus. */
+.marca {
+  background: #f4e8cc;
+  color: inherit;
+  border-bottom: 2px solid #c9a35b;
+  border-radius: 2px;
+  padding: 0 1px;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color .15s;
+}
+.marca:hover, .marca.activa, .marca:focus-visible { background: #e6c67c; outline: none; }
+/* Partes contiguas alternan color para que se vea dónde termina cada una. */
+.marca-alt { background: #f1e1e3; border-bottom-color: #b06a77; }
+.marca-alt:hover, .marca-alt.activa, .marca-alt:focus-visible { background: #e2bcc2; }
+.marca-num {
+  display: inline-grid; place-items: center;
+  min-width: 1rem; height: 1rem; padding: 0 3px; margin-right: 3px;
+  border-radius: 999px; background: #b48a4a; color: #fff;
+  font: 600 10px/1 Inter, sans-serif; vertical-align: .35em;
+}
+.marca-alt .marca-num, .marca-num-alt { background: #8a2c3c; }
+.marca-muestra {
+  display: inline-block; width: .9rem; height: .55rem; flex-shrink: 0;
+  background: #f4e8cc; border-bottom: 2px solid #c9a35b; border-radius: 2px;
+}

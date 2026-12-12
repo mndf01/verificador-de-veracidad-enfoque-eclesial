@@ -76,6 +76,9 @@ class ResultadoEvaluacion:
     probabilidades: dict[str, float] = field(default_factory=dict)
     informe_ivr: dict = field(default_factory=dict)
     errores: list[str] = field(default_factory=list)
+    # Ventanas de la noticia que coinciden con el corpus (ver `evaluar_ventanas_destacadas`).
+    # Solo se rellena si se pide con `evaluar_noticia(..., con_premisas_destacadas=True)`.
+    premisas_destacadas: list[dict] = field(default_factory=list)
 
 
 def _etiqueta_veredicto(clase: str) -> str:
@@ -397,6 +400,7 @@ def evaluar_noticia(
     cargar_pdf_dinamico: Callable[[Path], object] | None = None,
     consultar_combinado: Callable[[str, int], list[dict]] | None = None,
     n_resultados: int = 5,
+    con_premisas_destacadas: bool = False,
 ) -> ResultadoEvaluacion:
     """Evalúa una noticia completa: URL → texto → premisa → IVR → RF → veredicto.
 
@@ -413,6 +417,10 @@ def evaluar_noticia(
         * `"cuerpo"` (por defecto): el texto completo de la noticia. Es lo coherente
           con el entrenamiento, donde las features salen de ventanas del cuerpo.
         * `"titulo"`: solo el titular. Útil para comparaciones o URLs muy cortas.
+    :param con_premisas_destacadas: si es True, rellena `resultado.premisas_destacadas`
+        con las ventanas que coinciden con el corpus (cada una con su veredicto del RF).
+        Reutiliza el IVR ya calculado por ventana: no repite consultas al corpus. El
+        veredicto global es idéntico con o sin esta opción.
     :param ...: funciones inyectables (para pruebas y para personalizar I/O).
     :return: ResultadoEvaluacion con todo lo necesario para presentar el informe.
     """
@@ -467,7 +475,28 @@ def evaluar_noticia(
     if calcular_ivr is None:
         from src.vectorizacion.ivr import calcular_ivr as calcular_ivr
 
+    # Las premisas destacadas llevan su propio veredicto del RF, así que el modelo se
+    # carga antes del IVR. Si falla, se siguen calculando (sin veredicto por premisa) y
+    # el paso 4 reporta el error como siempre.
+    destacadas: list[dict] = []
+    modelo_previo: dict | None = None
+    calcular_destacadas = con_premisas_destacadas and vector_caracteristicas is None
+    if calcular_destacadas:
+        if cargar_modelo is None:
+            from src.modelo.rf import cargar as cargar_modelo
+        try:
+            modelo_previo = cargar_modelo(modelo_ruta_por_defecto())
+        except Exception:
+            modelo_previo = None
+
     def _ejecutar_ivr(fn_consulta) -> tuple[dict | None, dict[str, float]]:
+        nonlocal destacadas
+        if calcular_destacadas:
+            inf, car, destacadas = evaluar_ventanas_destacadas(
+                premisa, calcular_ivr, n_resultados, fn_consulta,
+                modelo=modelo_previo, predecir=predecir,
+            )
+            return inf, car
         if vector_caracteristicas is None:
             return _evaluar_con_ventanas(premisa, calcular_ivr, n_resultados, fn_consulta)
         inf = _invocar_ivr(calcular_ivr, premisa, n_resultados, fn_consulta)
@@ -506,6 +535,7 @@ def evaluar_noticia(
 
     resultado.informe_ivr = dict(informe)
     resultado.informe_ivr["premisa"] = premisa
+    resultado.premisas_destacadas = destacadas
     if ruta_pdf is not None:
         resultado.informe_ivr["expansion_dinamica"] = {
             "ruta_pdf": str(Path(ruta_pdf)),
@@ -522,7 +552,7 @@ def evaluar_noticia(
         from src.modelo.rf import cargar as cargar_modelo
     modelo_fallido = False
     try:
-        modelo = cargar_modelo(modelo_ruta_por_defecto())
+        modelo = modelo_previo if modelo_previo is not None else cargar_modelo(modelo_ruta_por_defecto())
     except Exception as e:
         modelo_fallido = True
         resultado.errores.append(

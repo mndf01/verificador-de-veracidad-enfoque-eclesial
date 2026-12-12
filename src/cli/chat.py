@@ -121,8 +121,12 @@ class SesionChat:
 
     # -- evaluación --------------------------------------------------------
 
-    def evaluar(self, consulta: str):
-        """Evalúa una URL o una afirmación usando el orquestador."""
+    def evaluar(self, consulta: str, con_premisas_destacadas: bool = False):
+        """Evalúa una URL o una afirmación usando el orquestador.
+
+        `con_premisas_destacadas` lo usa la interfaz web para marcar en la noticia
+        las partes que coinciden con el corpus.
+        """
         from src.orquestador import evaluar_noticia
 
         es_url = consulta.lower().startswith(PREFIJOS_URL)
@@ -134,6 +138,7 @@ class SesionChat:
                     self.sesion_expansion.consultar_combinado
                     if self.sesion_expansion is not None else None
                 ),
+                con_premisas_destacadas=con_premisas_destacadas,
             )
         # Texto libre: se evalúa tal cual como premisa (no se descarga nada).
         return evaluar_noticia(
@@ -145,6 +150,7 @@ class SesionChat:
                 self.sesion_expansion.consultar_combinado
                 if self.sesion_expansion is not None else None
             ),
+            con_premisas_destacadas=con_premisas_destacadas,
         )
 
     def registrar(self, consulta: str, resultado) -> None:

@@ -401,6 +401,42 @@ class TestEvaluarVentanasDestacadas(unittest.TestCase):
         self.assertTrue(car)
         self.assertEqual([p["indice"] for p in destacadas], [1, 3])
 
+    def _evaluar_noticia(self, **kw):
+        return orquestador.evaluar_noticia(
+            url="https://ejemplo.test/n", premisa=self.texto,
+            extraer_contenido=lambda _u: self.texto,
+            calcular_ivr=_ivr_por_contenido,
+            cargar_modelo=lambda _r: _modelo_fake(),
+            predecir=_pred_fake, **kw)
+
+    def test_evaluar_noticia_rellena_premisas_destacadas_si_se_pide(self):
+        res = self._evaluar_noticia(con_premisas_destacadas=True)
+        self.assertTrue(res.ok)
+        self.assertEqual([p["indice"] for p in res.premisas_destacadas], [0, 2])
+        self.assertEqual(res.premisas_destacadas[0]["veredicto"], "proximo")
+
+    def test_evaluar_noticia_sin_opcion_no_calcula_destacadas(self):
+        res = self._evaluar_noticia()
+        self.assertTrue(res.ok)
+        self.assertEqual(res.premisas_destacadas, [])
+
+    def test_evaluar_noticia_veredicto_global_igual_con_y_sin_destacadas(self):
+        a = self._evaluar_noticia()
+        b = self._evaluar_noticia(con_premisas_destacadas=True)
+        self.assertEqual((a.veredicto, a.probabilidad), (b.veredicto, b.probabilidad))
+        self.assertEqual(a.informe_ivr, b.informe_ivr)
+
+    def test_evaluar_noticia_carga_el_modelo_una_sola_vez(self):
+        cargas = []
+        res = orquestador.evaluar_noticia(
+            url="https://ejemplo.test/n", premisa=self.texto,
+            extraer_contenido=lambda _u: self.texto,
+            calcular_ivr=_ivr_por_contenido,
+            cargar_modelo=lambda r: cargas.append(r) or _modelo_fake(),
+            predecir=_pred_fake, con_premisas_destacadas=True)
+        self.assertTrue(res.ok)
+        self.assertEqual(len(cargas), 1)
+
     def test_texto_vacio(self):
         self.assertEqual(
             orquestador.evaluar_ventanas_destacadas("  ", _ivr_por_contenido, 5), (None, {}, []))

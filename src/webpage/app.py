@@ -25,26 +25,19 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from src.cli.chat import PREFIJOS_URL, _info_modelo
-from src.cli.ui import ESTILO_VEREDICTO, NIVEL_AUTORIDAD_LABEL, SENTENCIAS
+from src.cli.chat import _info_modelo
+from src.cli.ui import NIVEL_AUTORIDAD_LABEL
 
+from .presentacion import TONO_VEREDICTO, vista_resultado
 from .sesiones import AlmacenSesiones, SesionWeb
 
 DIR_BASE = Path(__file__).resolve().parent
 COOKIE_SESION = "verificador_sesion"
-MAX_EVIDENCIAS = 8
 MAX_PDF_BYTES = 50 * 1024 * 1024
 
 # El RAG (Chroma + sentence-transformers) y el RF se comparten entre sesiones;
 # se serializan las evaluaciones para no depender de su seguridad entre hilos.
 _LOCK_EVALUACION = threading.Lock()
-
-# Clases de Tailwind por veredicto (mismos colores que el CLI: verde / ámbar / azul).
-TONO_VEREDICTO = {
-    "proximo": "emerald",
-    "distante": "amber",
-    "no_definido": "sky",
-}
 
 
 @lru_cache(maxsize=1)
@@ -54,7 +47,7 @@ def info_modelo() -> dict:
 
 
 # ----------------------------------------------------------------------------------------
-# Presentación del resultado (equivalente web de ui.mostrar_resultado)
+# Utilidades de presentación
 # ----------------------------------------------------------------------------------------
 
 def _nivel(valor) -> str:
@@ -62,70 +55,6 @@ def _nivel(valor) -> str:
         return NIVEL_AUTORIDAD_LABEL.get(round(float(valor), 2), f"Nivel {valor}")
     except (TypeError, ValueError):
         return "—"
-
-
-def vista_resultado(resultado, consulta: str) -> dict:
-    """Convierte un `ResultadoEvaluacion` en un dict listo para la plantilla."""
-    es_url = consulta.lower().startswith(PREFIJOS_URL)
-    if not resultado.ok:
-        return {
-            "ok": False,
-            "errores": resultado.errores or ["No se pudo completar la evaluación."],
-            "url": consulta if es_url else None,
-        }
-
-    clase = resultado.veredicto or "no_definido"
-    _, icono, etiqueta = ESTILO_VEREDICTO.get(clase, ("white", "?", clase.upper()))
-    informe = resultado.informe_ivr or {}
-
-    probabilidades = sorted(
-        (resultado.probabilidades or {}).items(), key=lambda kv: kv[1], reverse=True
-    )
-    evidencias = [
-        {
-            "ivr": max(0.0, min(1.0, float(ev.get("ivr") or 0.0))),
-            "cita": ev.get("cita") or "—",
-            "nivel": _nivel(ev.get("nivel_autoridad")),
-            "origen": "PDF" if ev.get("origen") == "expansion_dinamica" else "corpus",
-        }
-        for ev in (informe.get("evidencias") or [])
-    ]
-
-    exp = informe.get("expansion_dinamica") or {}
-    pdf = None
-    if exp.get("resumen") is not None:
-        r_pdf = exp["resumen"]
-        pdf = {
-            "nombre": getattr(r_pdf, "nombre", None) or exp.get("ruta_pdf"),
-            "fragmentos": getattr(r_pdf, "fragmentos", "?"),
-        }
-
-    premisa = resultado.premisa or ""
-    return {
-        "ok": True,
-        "clase": clase,
-        "tono": TONO_VEREDICTO.get(clase, "stone"),
-        "icono": icono,
-        "etiqueta": etiqueta,
-        "sentencia": SENTENCIAS.get(clase, "Veredicto no reconocido."),
-        "probabilidad": resultado.probabilidad,
-        "probabilidades": [
-            {"clase": c, "p": p, "tono": TONO_VEREDICTO.get(c, "stone")} for c, p in probabilidades
-        ],
-        "url": consulta if es_url else None,
-        "titular": resultado.titular_sugerido,
-        "premisa": premisa,
-        "premisa_corta": premisa if len(premisa) <= 280 else premisa[:277] + "…",
-        "pdf": pdf,
-        "tiene_informe": bool(informe.get("ok")),
-        "n_evidencias": informe.get("n_evidencias", 0),
-        "ivr_max": informe.get("ivr_max", 0.0),
-        "ivr_medio": informe.get("ivr_medio", 0.0),
-        "ivr_min": informe.get("ivr_min", 0.0),
-        "conceptos": list((informe.get("conceptos_premisa") or {}).keys()),
-        "evidencias": evidencias[:MAX_EVIDENCIAS],
-        "evidencias_extra": max(0, len(evidencias) - MAX_EVIDENCIAS),
-    }
 
 
 # ----------------------------------------------------------------------------------------
@@ -189,12 +118,13 @@ def crear_app() -> FastAPI:
                           mensaje="La consulta ya no está disponible (¿se reinició la sesión?).")
         try:
             with _LOCK_EVALUACION:
-                resultado = sesion.chat.evaluar(consulta)
+                resultado = sesion.chat.evaluar(consulta, con_premisas_destacadas=True)
         except Exception as e:      # el CLI dejaría caer la excepción; la web la muestra
             return render(request, sesion, "parciales/resultado.html",
                           r={"ok": False, "errores": [f"{type(e).__name__}: {e}"], "url": None})
         sesion.chat.registrar(consulta, resultado)
-        return render(request, sesion, "parciales/resultado.html", r=vista_resultado(resultado, consulta))
+        return render(request, sesion, "parciales/resultado.html",
+                      r=vista_resultado(resultado, consulta, rid=pid, nombre_pdf=sesion.nombre_pdf))
 
     # -- PDF (expansión dinámica) ------------------------------------------------
 

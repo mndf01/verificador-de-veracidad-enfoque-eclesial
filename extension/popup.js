@@ -1,12 +1,17 @@
 // Popup de la extensión de Chrome.
 //
-// Envía la URL de la pestaña activa (o una afirmación escrita) al servidor local
-// (http://127.0.0.1:8000) y muestra el veredicto combinado (RF + JEV).
+// Envía la URL de la pestaña activa (o una afirmación escrita) al servidor del
+// verificador y muestra el veredicto combinado (RF + JEV) con estrellas.
 //
-// El servidor debe estar corriendo:
-//   .venv/bin/uvicorn src.api.servidor:app --host 127.0.0.1 --port 8000
+// La dirección del servidor se configura en options.html (chrome.storage.local).
 
-const API = "http://127.0.0.1:8000";
+const API_POR_DEFECTO = "http://127.0.0.1:8000";
+let API = API_POR_DEFECTO;
+
+// Carga la URL configurada, sin barra final.
+chrome.storage.local.get({ apiBase: API_POR_DEFECTO }, (d) => {
+  API = String(d.apiBase || API_POR_DEFECTO).replace(/\/+$/, "");
+});
 
 const estado = document.getElementById("estado");
 const btnUrl = document.getElementById("btn-url");
@@ -91,6 +96,7 @@ function estrellasLocal(clase, confianza) {
   return (umbral != null && conf >= umbral) ? rango[1] : rango[0];
 }
 
+async function evaluar(body) {
   setEstado("Evaluando…", "cargando");
   btnUrl.disabled = btnPremisa.disabled = true;
   try {
@@ -110,7 +116,7 @@ function estrellasLocal(clase, confianza) {
     setEstado("Listo.");
     mostrarResultado(data);
   } catch (e) {
-    setEstado("No se pudo conectar al servidor local (¿está corriendo uvicorn?). " + e.message, "error");
+    setEstado("No se pudo conectar con " + API + ". Revisá la configuración del servidor.", "error");
   } finally {
     btnUrl.disabled = btnPremisa.disabled = false;
   }
@@ -133,3 +139,9 @@ btnPremisa.addEventListener("click", async function () {
   }
   await evaluar({ premisa: p });
 });
+
+// Abre la pantalla de configuración (URL del servidor).
+const btnConfig = document.getElementById("abrirConfig");
+if (btnConfig) {
+  btnConfig.onclick = () => chrome.runtime.openOptionsPage();
+}

@@ -31,6 +31,9 @@ from __future__ import annotations
 import logging
 import signal
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturoTimeout
 from contextlib import contextmanager
 
 import trafilatura
@@ -49,17 +52,18 @@ _MAX_HTML_BYTES = 5_000_000
 _TIMEOUT_DESCARGA = 30
 
 
+def _puede_usar_alarma() -> bool:
+    """SIGALRM solo existe en POSIX y Python solo deja instalarla desde el hilo principal."""
+    return hasattr(signal, "SIGALRM") and threading.current_thread() is threading.main_thread()
+
+
 @contextmanager
 def _limite_tiempo(segundos: int):
-    """Aborta la operación si tarda más de `segundos` (SIGALRM, solo en el hilo principal).
+    """Aborta la operación si tarda más de `segundos` (SIGALRM).
 
-    En plataformas sin SIGALRM (Windows) o fuera del hilo principal, no hace nada:
-    la descarga seguirá sin límite, pero no se rompe nada.
+    Requiere el hilo principal de un sistema POSIX (ver `_puede_usar_alarma`); úsese
+    a través de `_descargar_con_limite`, que elige el mecanismo adecuado.
     """
-    if not hasattr(signal, "SIGALRM"):
-        yield
-        return
-
     def _expirar(_signum, _frame):
         raise TimeoutError(f"descarga superó {segundos} s")
 
@@ -70,6 +74,32 @@ def _limite_tiempo(segundos: int):
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, anterior)
+
+
+def _descargar_con_limite(url: str, segundos: int = _TIMEOUT_DESCARGA) -> str | None:
+    """`trafilatura.fetch_url` con límite de tiempo, desde cualquier hilo.
+
+    * Hilo principal en POSIX (CLI): SIGALRM interrumpe de verdad la descarga colgada.
+    * Otro hilo (p. ej. las rutas de FastAPI, que corren en un pool) o Windows: la
+      descarga se lanza en un hilo auxiliar y se espera como máximo `segundos`. Si
+      expira, el hilo auxiliar queda terminando en segundo plano (Python no puede
+      matarlo), pero quien llama recupera el control y recibe TimeoutError.
+
+    :raises TimeoutError: si la descarga supera `segundos`.
+    """
+    if _puede_usar_alarma():
+        with _limite_tiempo(segundos):
+            return trafilatura.fetch_url(url)
+
+    ejecutor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="descarga")
+    try:
+        futuro = ejecutor.submit(trafilatura.fetch_url, url)
+        try:
+            return futuro.result(timeout=segundos)
+        except FuturoTimeout:
+            raise TimeoutError(f"descarga superó {segundos} s") from None
+    finally:
+        ejecutor.shutdown(wait=False)
 
 
 # ----------------------------------------------------------------------------------------
@@ -127,8 +157,7 @@ def extraer_contenido_url(url: str) -> str | None:
 
     log.info("Descargando %s ...", url)
     try:
-        with _limite_tiempo(_TIMEOUT_DESCARGA):
-            descargado = trafilatura.fetch_url(url)
+        descargado = _descargar_con_limite(url)
     except TimeoutError:
         log.warning("Timeout al descargar %s (más de %d s)", url, _TIMEOUT_DESCARGA)
         return None
@@ -186,9 +215,8 @@ def extraer_metadata_url(url: str) -> dict:
     if not isinstance(url, str) or not url.strip():
         return {"titulo": "", "autor": "", "fecha": "", "idioma": ""}
     try:
-        with _limite_tiempo(_TIMEOUT_DESCARGA):
-            descargado = trafilatura.fetch_url(url)
-    except (TimeoutError, Exception) as e:
+        descargado = _descargar_con_limite(url)
+    except Exception as e:                 # incluye TimeoutError
         log.warning("Fallo de red en extraer_metadata_url(%s): %s", url, e)
         return {"titulo": "", "autor": "", "fecha": "", "idioma": ""}
     if not descargado:

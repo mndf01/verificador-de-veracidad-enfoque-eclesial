@@ -91,6 +91,7 @@ class TestArbitrar(unittest.TestCase):
         with mock.patch.object(juez_jev, "clasificar_pertenencia", return_value=jev):
             res = juez_jev.arbitrar("premisa", "distante", 0.7)
         self.assertEqual(res["veredicto"], "no_definido")
+        self.assertAlmostEqual(res["confianza"], 0.9)
 
     def test_confianza_baja_no_fuerza_sino_combina(self):
         """Con baja confianza de Jev, ya no se fuerza no_definido: se combina con RF."""

@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -71,6 +73,25 @@ class TestDeteccionDeConceptos(unittest.TestCase):
         detectados = ivr.detectar_conceptos("El Papa y el bautismo de los fieles")
         self.assertTrue(detectados)
         self.assertTrue(set(detectados.values()) <= categorias_esperadas)
+
+
+class TestStemmerConcurrente(unittest.TestCase):
+    """FastAPI evalúa en varios hilos y el stemmer guarda estado interno."""
+
+    def test_varios_hilos_dan_las_mismas_raices(self):
+        palabras = [f"{r}{s}" for r in ("bautiz", "celebr", "confirm", "orden", "predic", "consagr")
+                    for s in ("ar", "ando", "aciones", "amiento", "adores", "aron", "arían")] * 10
+        directo = ivr._stem_palabra.__wrapped__          # sin caché: fuerza el uso del stemmer
+        esperado = [directo(p) for p in palabras]
+        intervalo = sys.getswitchinterval()
+        sys.setswitchinterval(1e-6)
+        try:
+            with ThreadPoolExecutor(4) as hilos:
+                resultados = list(hilos.map(lambda _: [directo(p) for p in palabras], range(4)))
+        finally:
+            sys.setswitchinterval(intervalo)
+        for resultado in resultados:
+            self.assertEqual(resultado, esperado)
 
 
 class TestCoincidenciaOntologica(unittest.TestCase):

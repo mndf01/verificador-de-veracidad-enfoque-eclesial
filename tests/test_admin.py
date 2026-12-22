@@ -119,6 +119,51 @@ class TestDocumentos(_BaseTempDB):
         self.assertEqual(fila["fragmentos"], 2)
         self.assertEqual(len(documentos.listar()), 1)
 
+    def _alta_pdf(self, nombre):
+        fake = mock.Mock(nombre=nombre, tipo="pdf", fragmentos=[{"texto": "a"}], advertencias=[])
+        with mock.patch.object(documentos.ingesta, "ingerir_pdf", return_value=fake) as ingerir, \
+             mock.patch.object(documentos.corpus_admin, "indexar_documento", return_value=1):
+            fila = documentos.alta_pdf(b"%PDF-1.4", nombre, 0.33)
+        return fila, ingerir.call_args.args[1]
+
+    def test_pdf_no_sale_de_su_carpeta(self):
+        carpeta = _P(self._tmp.name) / "a" / "pdf"
+        carpeta.mkdir(parents=True)
+        with mock.patch.object(documentos, "_dir_pdf", return_value=carpeta):
+            for nombre in ("../../fuera.pdf", "..\\..\\fuera.pdf"):
+                fila, limpio = self._alta_pdf(nombre)
+                self.assertEqual(limpio, "fuera.pdf")
+                self.assertEqual(_P(fila["origen"]).parent, carpeta)
+
+    def test_pdf_mismo_nombre_no_se_pisan(self):
+        with mock.patch.object(documentos, "_dir_pdf", return_value=_P(self._tmp.name)), \
+             mock.patch.object(documentos.corpus_admin, "eliminar_documento"):
+            a, _ = self._alta_pdf("norma.pdf")
+            b, _ = self._alta_pdf("norma.pdf")
+            self.assertNotEqual(a["origen"], b["origen"])
+            documentos.eliminar(a["id"])
+            self.assertFalse(_P(a["origen"]).exists())
+            self.assertTrue(_P(b["origen"]).exists())
+
+    def test_eliminar_respeta_archivo_compartido_o_externo(self):
+        """Altas antiguas: el archivo podía compartirse o quedar fuera de la carpeta."""
+        carpeta = _P(self._tmp.name) / "pdf"
+        carpeta.mkdir()
+        comun, externo = carpeta / "norma.pdf", _P(self._tmp.name) / "externo.pdf"
+        comun.write_bytes(b"x")
+        externo.write_bytes(b"x")
+        basedatos.init_db()
+        ids = [documentos._registrar(documentos._fila_doc(0, "n", "pdf", str(o), 0.33, "c", 1, "ok", "", ""))
+               for o in (comun, comun, externo)]
+        with mock.patch.object(documentos, "_dir_pdf", return_value=carpeta), \
+             mock.patch.object(documentos.corpus_admin, "eliminar_documento"):
+            documentos.eliminar(ids[0])
+            self.assertTrue(comun.exists())
+            documentos.eliminar(ids[1])
+            self.assertFalse(comun.exists())
+            documentos.eliminar(ids[2])
+            self.assertTrue(externo.exists())
+
     def test_alta_url_y_eliminar(self):
         fake = mock.Mock(nombre="pagina", origen="https://x.org/a", tipo="url",
                          fragmentos=[{"texto": "a"}], esquema="ventanas", advertencias=[])

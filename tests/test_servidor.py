@@ -7,6 +7,7 @@ no depender de Chroma/SBERT/modelo RF reales.
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path as _P
 from unittest import mock
@@ -47,6 +48,15 @@ class TestServidorHTTP(unittest.TestCase):
         from src.api.servidor import app
         cls.client = TestClient(app)
 
+    def setUp(self):
+        # Base temporal: /evaluar registra telemetría y no debe ensuciar la real.
+        from src.admin import basedatos
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        parche = mock.patch.object(basedatos, "ruta_db", return_value=_P(tmp.name) / "admin.db")
+        parche.start()
+        self.addCleanup(parche.stop)
+
     def test_health(self):
         resp = self.client.get("/health")
         self.assertEqual(resp.status_code, 200)
@@ -75,6 +85,24 @@ class TestServidorHTTP(unittest.TestCase):
         resp = self.client.post("/evaluar", json={"url": "https://ejemplo.com/noticia"})
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.json()["ok"])
+
+    @mock.patch("src.orquestador.evaluar_noticia", side_effect=_resultado_fake)
+    def test_evaluar_ignora_rutas_pdf_del_cliente(self, evaluar_mock):
+        self.client.post("/evaluar", json={"premisa": "bautismo", "pdf": "/etc/passwd"})
+        self.assertIsNone(evaluar_mock.call_args.kwargs.get("ruta_pdf"))
+
+    @mock.patch("src.orquestador.evaluar_noticia", side_effect=_resultado_fake)
+    def test_evaluar_limpia_surrogates(self, evaluar_mock):
+        resp = self.client.post("/evaluar", content=b'{"premisa": "bautismo \\ud800"}',
+                                headers={"Content-Type": "application/json"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(evaluar_mock.call_args.kwargs["premisa"], "bautismo ")
+
+    @mock.patch("src.orquestador.evaluar_noticia", side_effect=_resultado_fake)
+    def test_evaluar_url_no_web(self, evaluar_mock):
+        resp = self.client.post("/evaluar", json={"url": "chrome://extensions"})
+        self.assertFalse(resp.json()["ok"])
+        evaluar_mock.assert_not_called()
 
 
 if __name__ == "__main__":

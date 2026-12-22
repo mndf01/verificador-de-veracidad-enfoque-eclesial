@@ -13,6 +13,7 @@ Reglas:
 from __future__ import annotations
 
 import logging
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -100,11 +101,14 @@ def alta_pdf(datos: bytes, nombre: str, nivel_autoridad: float,
     """Da de alta un PDF con texto nativo."""
     nivel = _validar_nivel(nivel_autoridad)
     categoria = (categoria or CATEGORIA_DEFAULT).strip()
+    # El nombre lo envía el cliente: se descarta cualquier ruta (`../`, `C:\\...`).
+    nombre = nombre.replace("\\", "/").rsplit("/", 1)[-1].strip() or "documento.pdf"
     if not nombre.lower().endswith(".pdf"):
         nombre = f"{nombre}.pdf"
 
-    # Guarda el archivo en disco (fuera de git) para trazabilidad.
-    destino = _dir_pdf() / nombre
+    # Guarda el archivo en disco (fuera de git) para trazabilidad. En disco lleva un
+    # identificador único: dos PDF con el mismo nombre no se pisan entre sí.
+    destino = _dir_pdf() / f"{uuid.uuid4().hex}.pdf"
     try:
         destino.write_bytes(datos)
     except Exception as e:
@@ -159,6 +163,23 @@ def obtener(doc_id: int) -> dict | None:
     return dict(fila) if fila else None
 
 
+def _borrar_pdf(doc_id: int, origen: str) -> None:
+    """Borra el PDF guardado, salvo que esté fuera de su carpeta o lo use otro documento.
+
+    Ambos casos solo se dan en altas antiguas, cuando el archivo se guardaba con el
+    nombre original.
+    """
+    ruta = Path(origen).resolve()
+    if ruta.parent != _dir_pdf().resolve():
+        log.warning("No se borra %s: está fuera de la carpeta de PDF.", origen)
+        return
+    with basedatos.conexion() as con:
+        compartido = con.execute("SELECT 1 FROM documentos WHERE origen = ? AND id <> ? LIMIT 1",
+                                 (origen, int(doc_id))).fetchone()
+    if compartido is None:
+        ruta.unlink(missing_ok=True)
+
+
 def eliminar(doc_id: int) -> bool:
     """Elimina un documento: índice + SQLite + archivo PDF (si lo hay)."""
     doc = obtener(doc_id)
@@ -172,7 +193,7 @@ def eliminar(doc_id: int) -> bool:
     origen = doc.get("origen") or ""
     if doc.get("tipo") == "pdf" and origen:
         try:
-            Path(origen).unlink(missing_ok=True)
+            _borrar_pdf(doc_id, origen)
         except Exception:
             log.warning("No se pudo borrar el archivo %s", origen)
 

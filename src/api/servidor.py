@@ -48,7 +48,6 @@ ESTATICOS = Path(__file__).resolve().parent / "static"
 class SolicitudEvaluacion(BaseModel):
     url: str | None = None
     premisa: str | None = None
-    pdf: str | None = None
 
 
 class Credenciales(BaseModel):
@@ -130,6 +129,11 @@ def evaluar(solicitud: SolicitudEvaluacion) -> dict:
     """Evalúa una URL o premisa y devuelve el veredicto combinado (RF + JEV)."""
     if not solicitud.url and not solicitud.premisa:
         raise HTTPException(status_code=422, detail="Se requiere 'url' o 'premisa'.")
+    if not solicitud.premisa and not solicitud.url.strip().lower().startswith(("http://", "https://")):
+        return {"ok": False, "errores": ["Esta página no se puede verificar: abrí una noticia web (http o https)."]}
+
+    # Los surrogates sueltos (emoji cortado al copiar) no son UTF-8 válido y rompen el tokenizador.
+    premisa = (solicitud.premisa or "").encode("utf-8", "ignore").decode("utf-8")
 
     from src import juez_jev
     from src.orquestador import evaluar_noticia
@@ -140,11 +144,10 @@ def evaluar(solicitud: SolicitudEvaluacion) -> dict:
         if solicitud.premisa:
             resultado = evaluar_noticia(
                 url=solicitud.url or "",
-                premisa=solicitud.premisa,
-                ruta_pdf=solicitud.pdf,
+                premisa=premisa,
             )
         else:
-            resultado = evaluar_noticia(url=solicitud.url, ruta_pdf=solicitud.pdf)
+            resultado = evaluar_noticia(url=solicitud.url)
     except Exception as e:
         telemetria.registrar(None, None, fuente, juez_jev._habilitado(),
                              int((time.perf_counter() - inicio) * 1000), ok=False)

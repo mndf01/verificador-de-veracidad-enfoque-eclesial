@@ -33,6 +33,7 @@ from __future__ import annotations
 import math
 import re
 import sys
+import threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable
@@ -62,14 +63,19 @@ METRICAS_LITERALES = ("contencion", "dice")
 _TOKENS = re.compile(r"[a-z0-9]+")
 
 _STEMMER = snowballstemmer.stemmer("spanish")
+# El stemmer guarda la palabra en curso en sí mismo: sin exclusión, dos evaluaciones
+# simultáneas (FastAPI atiende en varios hilos) se mezclan y devuelven raíces erróneas.
+_STEMMER_LOCK = threading.Lock()
 
 
+@lru_cache(maxsize=100_000)
 def _stem_palabra(palabra: str) -> str:
     """Raíz morfológica en español usando Snowball Stemmer."""
     p = palabra.lower()
     if p == "papado":
         return "papado"
-    return _STEMMER.stemWord(p)
+    with _STEMMER_LOCK:
+        return _STEMMER.stemWord(p)
 
 
 def _stem_tokens(tokens: list[str]) -> list[str]:

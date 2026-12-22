@@ -173,6 +173,10 @@ let token = localStorage.getItem("vv_token") || "";
 
 const $ = (id) => document.getElementById(id);
 
+// Escapa texto antes de insertarlo con innerHTML: los nombres de documentos vienen
+// de archivos y páginas externas y podrían contener HTML.
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
 function aviso(el, texto, tipo) {
   el.textContent = texto;
   el.className = "aviso " + (tipo || "ok");
@@ -269,11 +273,11 @@ async function cargarResumen() {
       : '<p style="font-size:13px;color:#6b7280">Sin datos todavía.</p>';
 
     $("tablaVeredictos").querySelector("tbody").innerHTML = e.por_veredicto.length
-      ? e.por_veredicto.map((x) => `<tr><td>${x.veredicto}</td><td style="text-align:right">${x.n}</td></tr>`).join("")
+      ? e.por_veredicto.map((x) => `<tr><td>${esc(x.veredicto)}</td><td style="text-align:right">${x.n}</td></tr>`).join("")
       : '<tr><td colspan="2" style="color:#6b7280">Sin datos.</td></tr>';
 
     $("tablaUltimas").querySelector("tbody").innerHTML = d.ultimas.length
-      ? d.ultimas.map((u) => `<tr><td>${(u.ts || "").slice(11, 19)}</td><td>${u.veredicto || "—"}</td><td>${u.fuente}</td></tr>`).join("")
+      ? d.ultimas.map((u) => `<tr><td>${(u.ts || "").slice(11, 19)}</td><td>${esc(u.veredicto || "—")}</td><td>${esc(u.fuente)}</td></tr>`).join("")
       : '<tr><td colspan="3" style="color:#6b7280">Sin datos.</td></tr>';
   } catch (e) {
     console.warn(e);
@@ -295,11 +299,11 @@ async function cargarDocs() {
       ? d.documentos.map((doc) => `
         <tr>
           <td>${doc.id}</td>
-          <td>${(doc.nombre || "").slice(0, 60)}</td>
-          <td>${doc.tipo}</td>
+          <td>${esc((doc.nombre || "").slice(0, 60))}</td>
+          <td>${esc(doc.tipo)}</td>
           <td>${Number(doc.nivel_autoridad).toFixed(2)}</td>
           <td>${doc.fragmentos}</td>
-          <td><span class="chip ${doc.estado}">${doc.estado}</span></td>
+          <td><span class="chip ${esc(doc.estado)}">${esc(doc.estado)}</span></td>
           <td><button class="peligro" data-id="${doc.id}">Eliminar</button></td>
         </tr>`).join("")
       : '<tr><td colspan="7" style="color:#6b7280">Todavía no hay documentos.</td></tr>';

@@ -349,7 +349,8 @@ def arbitrar(premisa: str, veredicto_rf: str, probabilidad_rf: float | None,
     if pertenece == "no_pertenece":
         return {
             "veredicto": "no_definido",
-            "confianza": noul,
+            # `noul` es la probabilidad de que SÍ pertenezca; la confianza en que NO, su complemento.
+            "confianza": 1.0 - noul,
             "probabilidades": {"proximo": 0.0, "distante": 0.0, "no_definido": 1.0},
             "motivo": "Jev determinó que la premisa no pertenece al corpus canónico.",
             "jev": jev,

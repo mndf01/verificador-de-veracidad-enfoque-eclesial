@@ -22,6 +22,8 @@ const resultado = document.getElementById("resultado");
 function setEstado(msg, tipo) {
   estado.textContent = msg;
   estado.className = "estado" + (tipo ? " " + tipo : "");
+  // Al evaluar o fallar se oculta el veredicto anterior: no corresponde a lo nuevo.
+  if (tipo) resultado.hidden = true;
 }
 
 function veredictoLabel(v) {
@@ -100,13 +102,22 @@ async function evaluar(body) {
   setEstado("Evaluando…", "cargando");
   btnUrl.disabled = btnPremisa.disabled = true;
   try {
-    const resp = await fetch(API + "/evaluar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    let resp;
+    try {
+      resp = await fetch(API + "/evaluar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    } catch (e) {
+      setEstado("No se pudo conectar con " + API + ". Revisá la configuración del servidor.", "error");
+      return;
+    }
     if (!resp.ok) {
-      throw new Error("HTTP " + resp.status);
+      const cuerpo = await resp.json().catch(() => ({}));
+      const detalle = typeof cuerpo.detail === "string" ? ": " + cuerpo.detail : "";
+      setEstado("El servidor respondió con un error (HTTP " + resp.status + ")" + detalle, "error");
+      return;
     }
     const data = await resp.json();
     if (!data.ok) {
@@ -116,7 +127,7 @@ async function evaluar(body) {
     setEstado("Listo.");
     mostrarResultado(data);
   } catch (e) {
-    setEstado("No se pudo conectar con " + API + ". Revisá la configuración del servidor.", "error");
+    setEstado("La respuesta del servidor no es válida. Revisá que la URL configurada sea la del verificador.", "error");
   } finally {
     btnUrl.disabled = btnPremisa.disabled = false;
   }

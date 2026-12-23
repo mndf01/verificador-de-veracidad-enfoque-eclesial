@@ -104,6 +104,31 @@ class TestServidorHTTP(unittest.TestCase):
         self.assertFalse(resp.json()["ok"])
         evaluar_mock.assert_not_called()
 
+    def test_evaluar_devuelve_fragmentos(self):
+        def con_fragmentos(*args, **kwargs):
+            self.assertTrue(kwargs["con_premisas_destacadas"])
+            r = _resultado_fake(*args, **kwargs)
+            r.informe_ivr["n_ventanas"] = 4
+            r.premisas_destacadas = [{
+                "indice": 2, "texto": "El bautismo…", "ivr": 0.61,
+                "veredicto": "proximo", "probabilidad": 0.7,
+                "evidencias": [{"cita": "CIC, canon 849", "ivr": 0.61,
+                                "url_origen": None, "texto": "x" * 900}],
+            }]
+            return r
+
+        with mock.patch("src.orquestador.evaluar_noticia", side_effect=con_fragmentos):
+            datos = self.client.post("/evaluar", json={"url": "https://ejemplo.com/n"}).json()
+        self.assertEqual(datos["n_fragmentos"], 4)
+        fragmento = datos["fragmentos"][0]
+        self.assertEqual((fragmento["numero"], fragmento["veredicto"]), (3, "proximo"))
+        self.assertEqual(len(fragmento["evidencias"][0]["texto"]), 400)
+
+    @mock.patch("src.orquestador.evaluar_noticia", side_effect=_resultado_fake)
+    def test_evaluar_sin_fragmentos_destacados(self, _evaluar_mock):
+        datos = self.client.post("/evaluar", json={"premisa": "bautismo"}).json()
+        self.assertEqual((datos["n_fragmentos"], datos["fragmentos"]), (1, []))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

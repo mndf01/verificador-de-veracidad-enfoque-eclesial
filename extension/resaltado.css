@@ -1,0 +1,13 @@
+/* Partes de la noticia que coinciden con el corpus (CSS Custom Highlight API:
+   se pintan sobre el texto sin modificar el HTML de la página). */
+::highlight(vv-par) {
+  background-color: rgba(201, 163, 91, 0.35);
+  text-decoration: underline 2px #c9a35b;
+}
+::highlight(vv-impar) {
+  background-color: rgba(176, 106, 119, 0.3);
+  text-decoration: underline 2px #b06a77;
+}
+::highlight(vv-activa) {
+  background-color: rgba(230, 170, 60, 0.6);
+}

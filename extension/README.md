@@ -10,6 +10,7 @@ afirmación escrita— contra el corpus doctrinal de la Iglesia Católica, usand
 extension/
 ├── manifest.json        # Manifest V3 (permisos, iconos, action, options_page)
 ├── popup.html/css/js    # ventana de la extensión: verificar + veredicto con estrellas
+├── resaltado.js/css     # resaltado y citas sobre la propia noticia
 ├── options.html/js      # configuración: URL del servidor + probar conexión
 ├── icons/               # 16, 32, 48 y 128 px
 ├── empaquetar.sh        # genera dist/verificador-extension-v<version>.zip
@@ -52,6 +53,15 @@ La URL se guarda en `chrome.storage.local` (no viaja en el código).
 
 El popup muestra: veredicto con color, **estrellas de respaldo en el corpus**
 (1–5), confianza, lectura de JEV (pertenencia al corpus) y las evidencias.
+
+En textos de más de 175 palabras muestra además **las partes que coinciden con el
+corpus** (IVR ≥ 0.55): cada una con su propio veredicto, su texto y las normas más
+parecidas. Ese veredicto es solo del Random Forest; JEV arbitra únicamente el global.
+
+Con **Verificar esta página**, esas partes se **resaltan también en la noticia**: al
+pasar el cursor aparecen las citas del corpus, **Siguiente** las recorre y **Quitar**
+las borra. El HTML del sitio no se modifica (CSS Custom Highlight API). No funciona en
+el visor de PDF ni en páginas internas del navegador.
 
 > Las estrellas miden **respaldo en el corpus**, no verdad absoluta. La regla vive
 > en `src/presentacion.py` y la API la envía ya calculada.

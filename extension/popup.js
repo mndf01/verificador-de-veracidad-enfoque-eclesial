@@ -54,6 +54,8 @@ function mostrarResultado(d) {
     jev.textContent = "JEV no disponible (solo Random Forest)";
   }
 
+  mostrarFragmentos(d);
+
   const lista = document.getElementById("evidencias");
   lista.innerHTML = "";
   (d.evidencias || []).forEach(function (ev) {
@@ -61,6 +63,60 @@ function mostrarResultado(d) {
     li.textContent = (ev.cita || "—") + (ev.ivr != null ? " · IVR " + ev.ivr.toFixed(2) : "");
     lista.appendChild(li);
   });
+}
+
+function crear(etiqueta, clase, contenido) {
+  const el = document.createElement(etiqueta);
+  if (clase) el.className = clase;
+  if (contenido) el.textContent = contenido;
+  return el;
+}
+
+// Partes de la noticia que coinciden con el corpus, cada una con su veredicto.
+function mostrarFragmentos(d) {
+  const seccion = document.getElementById("fragmentos-seccion");
+  const cont = document.getElementById("fragmentos");
+  cont.replaceChildren();
+  const total = d.n_fragmentos || 1;
+  // Un texto de un solo fragmento ya queda descrito por el veredicto global.
+  seccion.hidden = total < 2;
+  if (seccion.hidden) return;
+
+  const fragmentos = d.fragmentos || [];
+  document.getElementById("fragmentos-titulo").textContent = fragmentos.length
+    ? fragmentos.length + " de " + total + " partes coinciden con el corpus"
+    : "Ninguna de las " + total + " partes coincide de forma destacada";
+  seccion.querySelector(".nota").hidden = !fragmentos.length;
+  fragmentos.forEach((f) => cont.appendChild(crearFragmento(f)));
+}
+
+const VEREDICTO_CORTO = { proximo: "Próximo", distante: "Distante", no_definido: "No definido" };
+
+function crearFragmento(f) {
+  const detalle = crear("details", "fragmento");
+  const resumen = crear("summary", "", "Parte " + f.numero);
+  if (VEREDICTO_CORTO[f.veredicto]) {
+    const conf = f.probabilidad != null ? " " + (f.probabilidad * 100).toFixed(0) + "%" : "";
+    resumen.appendChild(crear("span", "etiqueta-veredicto " + f.veredicto, VEREDICTO_CORTO[f.veredicto] + conf));
+  }
+  resumen.appendChild(crear("span", "extracto", f.texto.split(/\s+/).slice(0, 14).join(" ") + "…"));
+  detalle.appendChild(resumen);
+
+  const cuerpo = crear("div", "cuerpo");
+  cuerpo.appendChild(crear("p", "texto", f.texto));
+  (f.evidencias || []).forEach((ev) => {
+    const cita = crear("div", "cita", ev.cita + " · IVR " + ev.ivr.toFixed(2));
+    if (/^https?:\/\//i.test(ev.url || "")) {
+      const enlace = crear("a", "", "Ver documento ↗");
+      enlace.href = ev.url;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      cita.append(" ", enlace);
+    }
+    cuerpo.append(cita, crear("blockquote", "", ev.texto));
+  });
+  detalle.appendChild(cuerpo);
+  return detalle;
 }
 
 function pintarEstrellas(d) {
@@ -126,10 +182,36 @@ async function evaluar(body) {
     }
     setEstado("Listo.");
     mostrarResultado(data);
+    return data;
   } catch (e) {
     setEstado("La respuesta del servidor no es válida. Revisá que la URL configurada sea la del verificador.", "error");
   } finally {
     btnUrl.disabled = btnPremisa.disabled = false;
+  }
+}
+
+// Pinta en la noticia las partes que coinciden con el corpus (ver resaltado.js).
+async function resaltarEnPagina(tab, fragmentos) {
+  try {
+    // La evaluación tarda: si la pestaña cambió de página, no se toca.
+    if ((await chrome.tabs.get(tab.id)).url !== tab.url) return;
+    const target = { tabId: tab.id };
+    // Se retira antes de insertarla para no acumular copias al verificar de nuevo.
+    await chrome.scripting.removeCSS({ target, files: ["resaltado.css"] });
+    await chrome.scripting.insertCSS({ target, files: ["resaltado.css"] });
+    await chrome.scripting.executeScript({ target, files: ["resaltado.js"] });
+    const [{ result: hallados }] = await chrome.scripting.executeScript({
+      target,
+      func: (f) => window.vvResaltado.resaltar(f),
+      args: [fragmentos],
+    });
+    if (!fragmentos.length) return;
+    setEstado(hallados
+      ? "Listo. " + hallados + " de " + fragmentos.length + " partes resaltadas en la página: pasá el cursor para ver las citas."
+      : "Listo. No se pudo ubicar en la página el texto de las partes destacadas.");
+  } catch (e) {
+    // Visor de PDF, tienda de extensiones, etc.: el veredicto sigue siendo válido.
+    if (fragmentos.length) setEstado("Listo. Esta página no permite resaltar el texto.");
   }
 }
 
@@ -139,7 +221,8 @@ btnUrl.addEventListener("click", async function () {
     setEstado("No se pudo leer la URL de la pestaña activa.", "error");
     return;
   }
-  await evaluar({ url: tab.url });
+  const data = await evaluar({ url: tab.url });
+  if (data) await resaltarEnPagina(tab, data.fragmentos || []);
 });
 
 btnPremisa.addEventListener("click", async function () {

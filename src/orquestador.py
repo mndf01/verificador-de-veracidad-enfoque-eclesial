@@ -77,6 +77,9 @@ class ResultadoEvaluacion:
     informe_ivr: dict = field(default_factory=dict)
     errores: list[str] = field(default_factory=list)
     jev: dict | None = None               # detalle del arbitro Jev (si esta disponible)
+    # Ventanas de la noticia que coinciden con el corpus (ver `evaluar_ventanas_destacadas`).
+    # Solo se rellena si se pide con `evaluar_noticia(..., con_premisas_destacadas=True)`.
+    premisas_destacadas: list[dict] = field(default_factory=list)
 
 
 def _etiqueta_veredicto(clase: str) -> str:
@@ -105,86 +108,278 @@ def _invocar_ivr(calcular_ivr_fn: Callable, premisa: str, n_resultados: int, con
     return calcular_ivr_fn(premisa)
 
 
-# Umbral a partir del cual una premisa se trocea en ventanas antes de evaluarla.
-# Debe coincidir con la ventana del entrenamiento (src/dataset/generador.py):
-# si evaluamos un texto completo sin ventanear, las señales L/SO que dividen por
-# el tamaño del texto colapsan (noticia larga) o se inflan (titular corto) y el
-# vector queda fuera de la distribución que el Random Forest aprendió.
-PALABRAS_MINIMAS_PARA_VENTANEAR = 175
-
-
-def _evaluar_premisa_con_ventanas(
+def _ivr_por_ventana(
     premisa: str,
     calcular_ivr_fn: Callable,
     n_resultados: int,
     consultar_fn=None,
-) -> dict | None:
-    """Evalúa una premisa larga troceándola en ventanas igual que el entrenamiento.
+) -> list[tuple[str, dict | None]]:
+    """Trocea la premisa en ventanas deslizantes (175/50) y calcula el IVR de cada una.
 
-    El dataset se construye evaluando ventanas de 175 palabras (solape 50) del cuerpo
-    de cada noticia y agregando con `max`/`medio`/`min` (ver `src/dataset/generador.py`
-    y `src/dataset/agregacion.py`). Para que el vector que recibe el Random Forest esté
-    en la MISMA distribución, una premisa de múltiples ventanas se evalúa igual aquí:
-    IVR por ventana  →  agregado en un informe sintético.
-
-    El informe sintético conserva las claves que consume `vector_caracteristicas()`:
-    los agregados `ivr_max/medio/min` son estadísticas de los IVR de las ventanas, y
-    `senales_max` es el máximo por señal entre todas ellas. Como `evidencias` (solo
-    para mostrar) se toman las de la mejor ventana (la de mayor `ivr_max`).
-
-    :return: mismo contrato que `calcular_ivr()`, o None si ninguna ventana produjo
-        un informe válido.
+    :return: lista de pares (texto de la ventana, informe IVR o None), en el orden
+        en que aparecen en la noticia. Lista vacía si la premisa no tiene texto.
     """
-    from src.dataset.generador import SOLAPE_PALABRAS, ventanas
+    from src.dataset.generador import SOLAPE_PALABRAS, VENTANA_PALABRAS, ventanas
 
-    informes = []
-    for ventana in ventanas(premisa, tam=PALABRAS_MINIMAS_PARA_VENTANEAR, solape=SOLAPE_PALABRAS):
-        informe = _invocar_ivr(calcular_ivr_fn, ventana, n_resultados, consultar_fn)
-        if informe and informe.get("ok"):
-            informes.append(informe)
+    return [
+        (ventana, _invocar_ivr(calcular_ivr_fn, ventana, n_resultados, consultar_fn))
+        for ventana in ventanas(premisa, VENTANA_PALABRAS, SOLAPE_PALABRAS)
+    ]
 
-    if not informes:
-        return None
 
-    valores_ivr = [float(i["ivr_max"]) for i in informes]
+def _agregar_ventanas(
+    por_ventana: list[tuple[str, dict | None]],
+) -> tuple[dict | None, dict[str, float]]:
+    """Agrega los informes de todas las ventanas en (informe de la mejor, features del RF).
 
-    # `senales_max`: máximo por señal entre ventanas (exactamente la agregación
-    # de `agregar_features`), para que el vector sea comparable al del dataset.
-    nombres_senales = ("sb", "literal", "ontologico", "autoridad", "terminos_compartidos")
-    senales_max: dict[str, float | None] = {}
-    for nombre in nombres_senales:
-        presentes = [
-            informe["senales_max"].get(nombre)
-            for informe in informes
-            if informe["senales_max"].get(nombre) is not None
-        ]
-        senales_max[nombre] = max(presentes) if presentes else None
+    Es la misma agregación (`agregar_features`) empleada al construir el dataset de
+    entrenamiento. Las features salen de TODAS las ventanas; el informe devuelto es
+    el de la ventana con mayor IVR, más la unión de conceptos y `n_ventanas`.
+    """
+    from src.dataset.agregacion import agregar_features
+    from src.dataset.generador import NoticiaProcesada
 
-    # Conceptos: unión de los detectados en cualquier ventana (como en el entrenamiento).
-    conceptos_premisa: dict[str, str] = {}
-    for informe in informes:
-        conceptos_premisa.update(informe.get("conceptos_premisa") or {})
+    if not por_ventana:
+        return None, {}
 
-    mejor = max(informes, key=lambda i: float(i["ivr_max"]))
-    ivr_max = max(valores_ivr)
-    ivr_medio = sum(valores_ivr) / len(valores_ivr)
-    ivr_min = min(valores_ivr)
+    mejor_informe: dict | None = None
+    mejor_ivr = -1.0
+    ultimo_fallido: dict | None = None
+    senales_max: dict[str, float] = {}
+    conceptos: dict[str, str] = {}
+    ventanas_detalle: list[dict] = []
 
+    for i, (_ventana, inf) in enumerate(por_ventana):
+        if not inf or not inf.get("ok"):
+            ultimo_fallido = inf
+            ventanas_detalle.append({"i": i, "ivr": 0.0, "ok": False})
+            continue
+
+        val = float(inf.get("ivr_max", 0.0))
+        if val > mejor_ivr:
+            mejor_ivr = val
+            mejor_informe = inf
+
+        for nombre, valor in (inf.get("senales_max") or {}).items():
+            if valor is None:
+                continue
+            previo = senales_max.get(nombre)
+            if previo is None or float(valor) > float(previo):
+                senales_max[nombre] = float(valor)
+
+        conceptos.update(inf.get("conceptos_premisa") or {})
+        ventanas_detalle.append({
+            "i": i,
+            "ivr": val,
+            "ok": True,
+            "n_evidencias": inf.get("n_evidencias", 0),
+        })
+
+    if mejor_informe is None:
+        return ultimo_fallido, {}
+
+    noticia_proc = NoticiaProcesada(
+        url="",
+        categoria="",
+        titulo="",
+        ok=True,
+        n_ventanas=len(por_ventana),
+        senales_max=senales_max,
+        conceptos_premisa=conceptos,
+        ventanas_detalle=ventanas_detalle,
+    )
+    caracteristicas = agregar_features(noticia_proc)
+
+    informe_final = dict(mejor_informe)
+    informe_final["conceptos_premisa"] = conceptos
+    informe_final["n_ventanas"] = len(por_ventana)
+    return informe_final, caracteristicas
+
+
+def _evaluar_con_ventanas(
+    premisa: str,
+    calcular_ivr_fn: Callable,
+    n_resultados: int,
+    consultar_fn=None,
+) -> tuple[dict | None, dict[str, float]]:
+    """Evalúa la premisa con las mismas ventanas deslizantes (175/50) y agregación
+    (`agregar_features`) empleadas al construir el dataset de entrenamiento.
+
+    Esto elimina la desalineación entrenamiento/inferencia (*train/serve skew*):
+    el Random Forest recibe un vector en ℝ¹² con la misma distribución que durante
+    el entrenamiento, mientras que la interfaz muestra las evidencias trazables de
+    la ventana más informativa y la unión de conceptos canónicos del artículo.
+    """
+    return _agregar_ventanas(_ivr_por_ventana(premisa, calcular_ivr_fn, n_resultados, consultar_fn))
+
+
+# Umbral de IVR por ventana a partir del cual una parte de la noticia se muestra como
+# "premisa con coincidencia". Medido sobre las 36.989 ventanas de data/cache_ivr.jsonl:
+# 0.55 es el percentil 95 (0.60 es el p99 y deja sin premisas al 97 % de las noticias).
+UMBRAL_VENTANA_DESTACADA = 0.55
+
+# Evidencias del corpus que se devuelven por cada premisa destacada.
+MAX_EVIDENCIAS_POR_PREMISA = 3
+
+
+def _features_ventana(inf: dict) -> dict[str, float]:
+    """Features del RF para UNA ventana, tratada como una noticia de una sola ventana.
+
+    Usa la misma `agregar_features` que el entrenamiento; así el vector tiene la
+    forma que el modelo espera (equivale a una noticia corta del dataset).
+    """
+    from src.dataset.agregacion import agregar_features
+    from src.dataset.generador import NoticiaProcesada
+
+    return agregar_features(NoticiaProcesada(
+        url="",
+        categoria="",
+        titulo="",
+        ok=True,
+        n_ventanas=1,
+        senales_max=dict(inf.get("senales_max") or {}),
+        conceptos_premisa=dict(inf.get("conceptos_premisa") or {}),
+        ventanas_detalle=[{
+            "i": 0,
+            "ivr": float(inf.get("ivr_max", 0.0)),
+            "ok": True,
+            "n_evidencias": inf.get("n_evidencias", 0),
+        }],
+    ))
+
+
+def _evidencia_para_interfaz(ev: dict) -> dict:
+    """Reduce una evidencia del IVR a los campos que necesita la interfaz."""
+    senales = ev.get("senales") or {}
     return {
-        "ok": True,
-        "premisa": premisa,
-        "n_evidencias": max(int(i.get("n_evidencias", 0)) for i in informes),
-        "pesos": mejor.get("pesos", {}),
-        "conceptos_premisa": conceptos_premisa,
-        "categorias_premisa": sorted(set(conceptos_premisa.values())),
-        "ivr": ivr_max,
-        "ivr_max": ivr_max,
-        "ivr_medio": ivr_medio,
-        "ivr_min": ivr_min,
-        "mejor": mejor.get("mejor"),
-        "senales_max": senales_max,
-        "evidencias": mejor.get("evidencias", []),
+        "cita": ev.get("cita") or "—",
+        "texto": ev.get("texto") or "",
+        "contexto": ev.get("contexto"),
+        "categoria": ev.get("categoria"),
+        "nivel_autoridad": ev.get("nivel_autoridad"),
+        "nivel_label": _nivel_label(ev.get("nivel_autoridad")),
+        "origen": "PDF" if ev.get("origen") == "expansion_dinamica" else "corpus",
+        "url_origen": ev.get("url_origen"),
+        "ivr": float(ev.get("ivr") or 0.0),
+        "senales": {
+            nombre: senales.get(nombre)
+            for nombre in ("sb", "literal", "ontologico", "autoridad")
+        },
     }
+
+
+def evaluar_ventanas_destacadas(
+    premisa: str,
+    calcular_ivr_fn: Callable,
+    n_resultados: int,
+    consultar_fn=None,
+    *,
+    umbral: float = UMBRAL_VENTANA_DESTACADA,
+    max_evidencias: int = MAX_EVIDENCIAS_POR_PREMISA,
+    modelo: dict | None = None,
+    predecir: Callable[[object, object, list[float]], dict] | None = None,
+) -> tuple[dict | None, dict[str, float], list[dict]]:
+    """Igual que `_evaluar_con_ventanas`, pero además devuelve TODAS las ventanas
+    cuyo IVR alcanza `umbral`, para mostrarlas en la interfaz web como premisas
+    de la noticia que coinciden con el corpus.
+
+    Los dos primeros valores son idénticos a los de `_evaluar_con_ventanas` (el
+    veredicto global no cambia). El IVR se calcula una sola vez por ventana.
+
+    Si se pasa `modelo` (el dict de `rf.cargar`), cada premisa destacada recibe
+    además su propio veredicto del RF, evaluándola como una noticia de una sola
+    ventana. El veredicto indica cercanía con el corpus (proximo / distante /
+    no_definido), NO acuerdo o contradicción: el sistema no detecta postura.
+
+    :param umbral: IVR mínimo (inclusive) de la ventana para considerarla destacada.
+    :param max_evidencias: cuántas evidencias del corpus devolver por premisa.
+    :param modelo: modelo RF ya cargado; None = sin veredicto por premisa.
+    :param predecir: función de predicción inyectable (por defecto `rf.predecir`).
+    :return: (informe_final, caracteristicas, premisas_destacadas). Cada premisa es:
+
+        {
+          "indice": int,              # número de ventana (0 = inicio de la noticia)
+          "palabra_inicio": int,      # posición de la ventana en el texto, en palabras
+          "palabra_fin": int,         #   (exclusiva); sirve para resaltar el tramo
+          "texto": str,               # el fragmento de la noticia (≤175 palabras)
+          "ivr": float,
+          "conceptos": {id: categoría},  # conceptos del tesauro detectados en él
+          "veredicto": str | None,       # "proximo" | "distante" | "no_definido"
+          "veredicto_etiqueta": str | None,  # en español, para mostrar
+          "probabilidad": float | None,
+          "probabilidades": {clase: p},
+          "error_veredicto": str | None,     # si falló la predicción de esta ventana
+          "evidencias": [                    # las `max_evidencias` de mayor IVR
+            {"cita", "texto", "contexto", "categoria", "nivel_autoridad",
+             "nivel_label", "origen" ("corpus"|"PDF"), "url_origen", "ivr",
+             "senales": {"sb", "literal", "ontologico", "autoridad"}},
+          ],
+        }
+
+        La lista va en el orden en que aparecen en la noticia; está vacía si
+        ninguna ventana alcanza el umbral. Ventanas consecutivas se solapan 50
+        palabras, así que dos premisas seguidas pueden compartir texto.
+    """
+    from src.dataset.generador import SOLAPE_PALABRAS, VENTANA_PALABRAS
+
+    por_ventana = _ivr_por_ventana(premisa, calcular_ivr_fn, n_resultados, consultar_fn)
+    informe_final, caracteristicas = _agregar_ventanas(por_ventana)
+
+    nombres_modelo: list[str] = []
+    if modelo is not None:
+        nombres_modelo = modelo.get("caracteristicas") or []
+        if not nombres_modelo:
+            from src.modelo.rf import CARACTERISTICAS_SIN_IVR as nombres_modelo
+        if predecir is None:
+            from src.modelo.rf import predecir as predecir
+
+    total_palabras = len(premisa.split()) if premisa else 0
+    paso = max(1, VENTANA_PALABRAS - SOLAPE_PALABRAS)
+    destacadas: list[dict] = []
+
+    for i, (ventana, inf) in enumerate(por_ventana):
+        if not inf or not inf.get("ok"):
+            continue
+        ivr = float(inf.get("ivr_max", 0.0))
+        if ivr < umbral:
+            continue
+
+        inicio = i * paso
+        premisa_ventana = {
+            "indice": i,
+            "palabra_inicio": inicio,
+            "palabra_fin": min(inicio + VENTANA_PALABRAS, total_palabras),
+            "texto": ventana,
+            "ivr": ivr,
+            "conceptos": dict(inf.get("conceptos_premisa") or {}),
+            "veredicto": None,
+            "veredicto_etiqueta": None,
+            "probabilidad": None,
+            "probabilidades": {},
+            "error_veredicto": None,
+            "evidencias": [
+                _evidencia_para_interfaz(ev)
+                for ev in (inf.get("evidencias") or [])[:max(0, max_evidencias)]
+            ],
+        }
+
+        if modelo is not None:
+            features = _features_ventana(inf)
+            x_row = [float(features.get(nombre, 0.0)) for nombre in nombres_modelo]
+            try:
+                pred = predecir(modelo["clf"], modelo["le"], x_row)
+            except Exception as e:
+                premisa_ventana["error_veredicto"] = f"{type(e).__name__}: {e}"
+            else:
+                clase = pred.get("clase")
+                premisa_ventana["veredicto"] = clase
+                premisa_ventana["veredicto_etiqueta"] = _etiqueta_veredicto(clase) if clase else None
+                premisa_ventana["probabilidad"] = pred.get("probabilidad")
+                premisa_ventana["probabilidades"] = pred.get("probabilidades", {})
+
+        destacadas.append(premisa_ventana)
+
+    return informe_final, caracteristicas, destacadas
 
 
 # ----------------------------------------------------------------------------------------
@@ -207,6 +402,7 @@ def evaluar_noticia(
     consultar_combinado: Callable[[str, int], list[dict]] | None = None,
     juez_jev: Callable[..., dict] | None = None,
     n_resultados: int = 5,
+    con_premisas_destacadas: bool = False,
 ) -> ResultadoEvaluacion:
     """Evalúa una noticia completa: URL → texto → premisa → IVR → RF → veredicto.
 
@@ -223,6 +419,10 @@ def evaluar_noticia(
         * `"cuerpo"` (por defecto): el texto completo de la noticia. Es lo coherente
           con el entrenamiento, donde las features salen de ventanas del cuerpo.
         * `"titulo"`: solo el titular. Útil para comparaciones o URLs muy cortas.
+    :param con_premisas_destacadas: si es True, rellena `resultado.premisas_destacadas`
+        con las ventanas que coinciden con el corpus (cada una con su veredicto del RF).
+        Reutiliza el IVR ya calculado por ventana: no repite consultas al corpus. El
+        veredicto global es idéntico con o sin esta opción.
     :param ...: funciones inyectables (para pruebas y para personalizar I/O).
     :return: ResultadoEvaluacion con todo lo necesario para presentar el informe.
     """
@@ -271,24 +471,49 @@ def evaluar_noticia(
         resultado.premisa = texto
 
     # 2. Calcular el IVR sobre la premisa (corpus base o combinado con expansión dinámica).
+    #    En producción (vector_caracteristicas is None) se aplica la misma ventana deslizante
+    #    (175 palabras, solape 50) + agregar_features() que en entrenamiento para eliminar el
+    #    desajuste entrenamiento/inferencia (*train/serve skew*).
     if calcular_ivr is None:
         from src.vectorizacion.ivr import calcular_ivr as calcular_ivr
 
-    # Para premisas largas, trocear en ventanas (como en el entrenamiento) y agregar:
-    # así el vector del RF queda en la MISMA distribución que aprendió (ver _evaluar_premisa_con_ventanas).
-    def _calcular_informe(premisa_fn: str, consultar_fn=None) -> dict | None:
-        if len(premisa_fn.split()) > PALABRAS_MINIMAS_PARA_VENTANEAR:
-            return _evaluar_premisa_con_ventanas(premisa_fn, calcular_ivr, n_resultados, consultar_fn)
-        return _invocar_ivr(calcular_ivr, premisa_fn, n_resultados, consultar_fn)
+    # Las premisas destacadas llevan su propio veredicto del RF, así que el modelo se
+    # carga antes del IVR. Si falla, se siguen calculando (sin veredicto por premisa) y
+    # el paso 4 reporta el error como siempre.
+    destacadas: list[dict] = []
+    modelo_previo: dict | None = None
+    calcular_destacadas = con_premisas_destacadas and vector_caracteristicas is None
+    if calcular_destacadas:
+        if cargar_modelo is None:
+            from src.modelo.rf import cargar as cargar_modelo
+        try:
+            modelo_previo = cargar_modelo(modelo_ruta_por_defecto())
+        except Exception:
+            modelo_previo = None
+
+    def _ejecutar_ivr(fn_consulta) -> tuple[dict | None, dict[str, float]]:
+        nonlocal destacadas
+        if calcular_destacadas:
+            inf, car, destacadas = evaluar_ventanas_destacadas(
+                premisa, calcular_ivr, n_resultados, fn_consulta,
+                modelo=modelo_previo, predecir=predecir,
+            )
+            return inf, car
+        if vector_caracteristicas is None:
+            return _evaluar_con_ventanas(premisa, calcular_ivr, n_resultados, fn_consulta)
+        inf = _invocar_ivr(calcular_ivr, premisa, n_resultados, fn_consulta)
+        car = vector_caracteristicas(inf) if (inf and inf.get("ok")) else {}
+        return inf, car
 
     resumen_pdf = None
+    caracteristicas: dict[str, float] = {}
     if ruta_pdf is not None:
         ruta_pdf_obj = Path(ruta_pdf)
         if cargar_pdf_dinamico is not None or consultar_combinado is not None:
             try:
                 if cargar_pdf_dinamico is not None:
                     resumen_pdf = cargar_pdf_dinamico(ruta_pdf_obj)
-                informe = _calcular_informe(premisa, consultar_combinado)
+                informe, caracteristicas = _ejecutar_ivr(consultar_combinado)
             except Exception as e:
                 resultado.errores.append(f"Error en expansión dinámica del PDF ({type(e).__name__}: {e}).")
                 return resultado
@@ -297,12 +522,12 @@ def evaluar_noticia(
             try:
                 with SesionExpansion() as sesion:
                     resumen_pdf = sesion.cargar_pdf(ruta_pdf_obj)
-                    informe = _calcular_informe(premisa, sesion.consultar_combinado)
+                    informe, caracteristicas = _ejecutar_ivr(sesion.consultar_combinado)
             except ExpansionError as e:
                 resultado.errores.append(f"Error en expansión dinámica del PDF ({e}).")
                 return resultado
     else:
-        informe = _calcular_informe(premisa, None)
+        informe, caracteristicas = _ejecutar_ivr(None)
 
     if not informe or not informe.get("ok"):
         motivo = (informe or {}).get("motivo", "informe inválido")
@@ -312,16 +537,14 @@ def evaluar_noticia(
 
     resultado.informe_ivr = dict(informe)
     resultado.informe_ivr["premisa"] = premisa
+    resultado.premisas_destacadas = destacadas
     if ruta_pdf is not None:
         resultado.informe_ivr["expansion_dinamica"] = {
             "ruta_pdf": str(Path(ruta_pdf)),
             "resumen": resumen_pdf,
         }
 
-    # 3. Vector de características para el Random Forest.
-    if vector_caracteristicas is None:
-        from src.vectorizacion.ivr import vector_caracteristicas as vector_caracteristicas
-    caracteristicas = vector_caracteristicas(informe)
+    # 3. Verificar que se construyó el vector de características para el Random Forest.
     if not caracteristicas:
         resultado.errores.append("No se pudo construir el vector de características del IVR.")
         return resultado
@@ -331,7 +554,7 @@ def evaluar_noticia(
         from src.modelo.rf import cargar as cargar_modelo
     modelo_fallido = False
     try:
-        modelo = cargar_modelo(modelo_ruta_por_defecto())
+        modelo = modelo_previo if modelo_previo is not None else cargar_modelo(modelo_ruta_por_defecto())
     except Exception as e:
         modelo_fallido = True
         resultado.errores.append(

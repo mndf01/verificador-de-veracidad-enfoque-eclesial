@@ -144,6 +144,45 @@ details ul {
 
 details li { margin-bottom: 4px; }
 
+#fragmentos-seccion { margin-top: 12px; }
+#fragmentos-seccion h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.nota { margin: 2px 0 6px; font-size: 11px; color: var(--gris); }
+
+.fragmento {
+  margin-top: 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.fragmento summary { padding: 8px 10px; color: #111827; }
+
+.fragmento .etiqueta-veredicto {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.etiqueta-veredicto.proximo  { background: #e8f5e9; color: var(--verde); }
+.etiqueta-veredicto.distante { background: #fff8e1; color: #92580a; }
+.etiqueta-veredicto.no_definido { background: #e3f2fd; color: var(--azul); }
+
+.fragmento .extracto { display: block; margin-top: 3px; color: var(--gris); }
+.fragmento[open] .extracto { display: none; }
+.fragmento .cuerpo { padding: 0 10px 10px; font-size: 12px; overflow-wrap: anywhere; }
+.fragmento .cuerpo p { margin: 0 0 8px; line-height: 1.45; }
+.fragmento .texto { max-height: 150px; overflow-y: auto; }
+.fragmento .cita { font-weight: 600; }
+.fragmento blockquote {
+  margin: 2px 0 8px;
+  padding-left: 8px;
+  border-left: 2px solid #d1d5db;
+  color: #374151;
+}
+
 footer {
   border-top: 1px solid #e5e7eb;
   padding: 8px 16px;

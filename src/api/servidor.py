@@ -145,9 +145,10 @@ def evaluar(solicitud: SolicitudEvaluacion) -> dict:
             resultado = evaluar_noticia(
                 url=solicitud.url or "",
                 premisa=premisa,
+                con_premisas_destacadas=True,
             )
         else:
-            resultado = evaluar_noticia(url=solicitud.url)
+            resultado = evaluar_noticia(url=solicitud.url, con_premisas_destacadas=True)
     except Exception as e:
         telemetria.registrar(None, None, fuente, juez_jev._habilitado(),
                              int((time.perf_counter() - inicio) * 1000), ok=False)
@@ -185,6 +186,30 @@ def evaluar(solicitud: SolicitudEvaluacion) -> dict:
                 "texto": (ev.get("texto") or "")[:200],
             }
             for ev in (resultado.informe_ivr.get("evidencias") or [])[:5]
+        ],
+        # Partes de la noticia que coinciden con el corpus. Su veredicto es solo del
+        # Random Forest: JEV arbitra únicamente el veredicto global.
+        "n_fragmentos": resultado.informe_ivr.get("n_ventanas") or 1,
+        "fragmentos": [_fragmento_para_api(p) for p in resultado.premisas_destacadas],
+    }
+
+
+def _fragmento_para_api(p: dict) -> dict:
+    """Reduce una premisa destacada del orquestador a lo que muestra la extensión."""
+    return {
+        "numero": p["indice"] + 1,
+        "texto": p["texto"],
+        "ivr": p["ivr"],
+        "veredicto": p["veredicto"],
+        "probabilidad": p["probabilidad"],
+        "evidencias": [
+            {
+                "cita": ev["cita"],
+                "ivr": ev["ivr"],
+                "url": ev["url_origen"],
+                "texto": ev["texto"][:400],
+            }
+            for ev in p["evidencias"]
         ],
     }
 
